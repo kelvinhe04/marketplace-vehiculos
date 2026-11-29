@@ -1,0 +1,96 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { describe, expect, it } from 'vitest'
+import { routes } from './routes'
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+describe('layout', () => {
+  it('muestra el nombre del sitio, la navegación y el pie de página', () => {
+    renderAt('/')
+
+    expect(screen.getByRole('link', { name: /Marketplace de Vehículos/ })).toBeInTheDocument()
+
+    const nav = screen.getByRole('navigation', { name: 'Principal' })
+    for (const name of ['Catálogo', 'Comparar', 'Publicar', 'Iniciar sesión']) {
+      expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
+    }
+
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      'Proyecto final — Tópicos Especiales II, UTP',
+    )
+  })
+
+  it('navega a otra pantalla desde el menú', async () => {
+    renderAt('/')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Comparar' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Comparar vehículos' })).toBeInTheDocument()
+  })
+
+  it('abre y cierra el menú en celular', async () => {
+    renderAt('/')
+    const toggle = screen.getByRole('button', { name: 'Abrir menú' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(toggle)
+    expect(screen.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+
+    await userEvent.click(screen.getByRole('link', { name: 'Comparar' }))
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+})
+
+describe('rutas', () => {
+  it('la ruta / muestra el catálogo', () => {
+    renderAt('/')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeInTheDocument()
+    expect(screen.getByText('Próximamente')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/anuncios/7', 'Detalle del anuncio'],
+    ['/anuncios/7/editar', 'Editar anuncio'],
+    ['/comparar', 'Comparar vehículos'],
+    ['/login', 'Iniciar sesión'],
+    ['/registro', 'Crear cuenta'],
+    ['/vendedores/3', 'Perfil del vendedor'],
+    ['/mis-anuncios', 'Mis anuncios'],
+    ['/publicar', 'Publicar anuncio'],
+    ['/admin', 'Panel de administración'],
+  ])('la ruta %s muestra «%s»', (path, title) => {
+    renderAt(path)
+
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument()
+  })
+
+  it('una ruta inexistente muestra la página 404', () => {
+    renderAt('/esto-no-existe')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Página no encontrada' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Volver al catálogo' })).toHaveAttribute('href', '/')
+  })
+
+  it('la 404 también aplica a rutas anidadas desconocidas', () => {
+    renderAt('/anuncios/7/borrar')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Página no encontrada' }),
+    ).toBeInTheDocument()
+  })
+})
