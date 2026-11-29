@@ -1,5 +1,7 @@
 # Marketplace de Vehículos con IA
 
+[![CI](https://github.com/kelvinhe04/marketplace-vehiculos/actions/workflows/ci.yml/badge.svg)](https://github.com/kelvinhe04/marketplace-vehiculos/actions/workflows/ci.yml)
+
 Plataforma web de marketplace de vehículos nuevos y usados. Los vendedores publican y administran sus anuncios; los compradores buscan, filtran y comparan modelos por marca, año, precio, kilometraje y características; un administrador modera las publicaciones. Incluye un **chatbot asistente (RAG)** que recomienda y compara vehículos usando solo los datos reales del catálogo, con protección contra prompt injection.
 
 Proyecto final de **Tópicos Especiales II** (UTP, FISC, grupo 1GS-242, II semestre 2026): *¿Cómo podemos utilizar IA con multiagentes para acelerar el ciclo completo de desarrollo de software sin sacrificar calidad?*
