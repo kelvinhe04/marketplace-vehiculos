@@ -14,7 +14,7 @@ describe('layout', () => {
   it('muestra el nombre del sitio, la navegación y el pie de página', () => {
     renderAt('/')
 
-    expect(screen.getByRole('link', { name: /Marketplace de Vehículos/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /AutoMercado PA/ })).toBeInTheDocument()
 
     const nav = screen.getByRole('navigation', { name: 'Principal' })
     for (const name of ['Catálogo', 'Comparar', 'Iniciar sesión', 'Registrarse']) {

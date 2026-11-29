@@ -100,7 +100,7 @@ export function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-slate-600">
         ¿No tienes cuenta?{' '}
-        <Link to="/registro" className="font-semibold text-slate-900 underline">
+        <Link to="/registro" className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800">
           Regístrate
         </Link>
       </p>

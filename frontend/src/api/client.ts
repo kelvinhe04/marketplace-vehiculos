@@ -10,6 +10,12 @@ export const API_URL = (
   (import.meta.env.VITE_API_URL as string | undefined) || DEFAULT_API_URL
 ).replace(/\/+$/, '')
 
+/**
+ * URL base del backend, sin el `/api` final. Los archivos subidos (`/uploads/...`) se sirven
+ * desde aquí y no desde la API.
+ */
+export const BACKEND_URL = API_URL.replace(/\/api$/, '')
+
 /** Clave de `localStorage` donde se guarda el token JWT. */
 export const TOKEN_KEY = 'marketplace.token'
 

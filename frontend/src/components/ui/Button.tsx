@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from 'react'
 import { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonStyles'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** `primary` (naranja) para la acción principal, `secondary` para el resto, `danger` para acciones destructivas. */
+  /** `primary` (naranja) para la acción principal, `secondary` para el resto, `danger` y `danger-outline` para acciones destructivas. */
   variant?: ButtonVariant
   size?: ButtonSize
 }

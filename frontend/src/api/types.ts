@@ -17,3 +17,46 @@ export interface AuthRespuesta {
   token_type: 'bearer'
   usuario: Usuario
 }
+
+export type Condicion = 'nuevo' | 'usado'
+export type TipoCarroceria = 'sedan' | 'suv' | 'pickup' | 'hatchback' | 'coupe' | 'van' | 'otro'
+export type Transmision = 'automatica' | 'manual'
+export type Combustible = 'gasolina' | 'diesel' | 'hibrido' | 'electrico'
+export type EstadoAnuncio = 'pendiente' | 'aprobado' | 'rechazado' | 'pausado' | 'retirado'
+
+export interface Foto {
+  id: number
+  /** Absoluta (Cloudinary) o que empieza con `/uploads/` (hay que anteponerle la URL del backend). */
+  url: string
+  /** 0 es la portada. */
+  orden: number
+}
+
+/** Cuerpo de `POST /anuncios` y `PUT /anuncios/{id}`. */
+export interface AnuncioEntrada {
+  marca: string
+  modelo: string
+  anio: number
+  precio: number
+  kilometraje: number
+  condicion: Condicion
+  tipo_carroceria: TipoCarroceria
+  transmision: Transmision
+  combustible: Combustible
+  color: string
+  ubicacion: string
+  descripcion: string
+  caracteristicas: string[]
+}
+
+export interface AnuncioDetalle extends AnuncioEntrada {
+  id: number
+  vendedor: { id: number; nombre: string; telefono: string; email: string }
+  estado: EstadoAnuncio
+  motivo_rechazo: string | null
+  /** Ordenadas por `orden`. */
+  fotos: Foto[]
+  creado_en: string
+  actualizado_en: string
+  aprobado_en: string | null
+}
