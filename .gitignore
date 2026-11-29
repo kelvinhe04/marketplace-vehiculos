@@ -1,0 +1,40 @@
+# Material del curso (no se sube)
+DSaIA-ProyectoFinal-*.pdf
+
+# Variables de entorno (nunca se suben)
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-mcp/
+
+# Fotos subidas en desarrollo (sin Cloudinary)
+backend/uploads/
+
+# Claude Code (configuración local de cada máquina)
+.claude/settings.local.json
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
