@@ -16,18 +16,18 @@ export function EmptyState({ title, description, icon, action, className }: Empt
   return (
     <div
       className={cx(
-        'rounded-2xl border border-slate-200/80 bg-white px-6 py-12 text-center shadow-card sm:py-16',
+        'rounded-xl border border-asfalto-200 bg-white px-6 py-12 text-center shadow-card sm:py-16',
         className,
       )}
     >
       <div
         aria-hidden="true"
-        className="mx-auto flex size-16 items-center justify-center rounded-full bg-blue-50 text-blue-700 ring-8 ring-blue-50/60"
+        className="mx-auto flex size-16 items-center justify-center rounded-full bg-selva-50 text-selva-700 ring-8 ring-selva-50/60"
       >
         {icon ?? <CarIcon className="size-8" />}
       </div>
-      <p className="mt-6 text-lg font-semibold text-slate-900">{title}</p>
-      {description && <p className="mx-auto mt-2 max-w-md text-slate-600">{description}</p>}
+      <p className="mt-6 text-lg font-semibold text-asfalto-900">{title}</p>
+      {description && <p className="mx-auto mt-2 max-w-md text-asfalto-600">{description}</p>}
       {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   )

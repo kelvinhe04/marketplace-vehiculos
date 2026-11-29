@@ -15,7 +15,7 @@ export function TextArea({ label, error, id, className, rows = 5, ...props }: Te
 
   return (
     <div>
-      <label htmlFor={areaId} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={areaId} className="block text-sm font-medium text-asfalto-700">
         {label}
       </label>
       <textarea

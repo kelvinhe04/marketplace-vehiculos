@@ -59,3 +59,11 @@ export function WrenchIcon({ className }: IconProps) {
     </Icono>
   )
 }
+
+export function CheckIcon({ className }: IconProps) {
+  return (
+    <Icono className={className}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </Icono>
+  )
+}

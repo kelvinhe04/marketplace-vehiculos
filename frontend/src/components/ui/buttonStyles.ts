@@ -5,15 +5,15 @@ export type ButtonSize = 'sm' | 'md'
 
 const base =
   'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700 ' +
   'disabled:cursor-not-allowed disabled:opacity-60'
 
 const variants: Record<ButtonVariant, string> = {
   // Naranja solo para la acción principal de cada pantalla. Texto oscuro para tener buen contraste.
   primary:
-    'bg-orange-500 text-slate-900 shadow-sm hover:bg-orange-600 disabled:hover:bg-orange-500',
+    'bg-senal-400 text-asfalto-900 shadow-sm hover:bg-senal-500 disabled:hover:bg-senal-400',
   secondary:
-    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:hover:bg-white',
+    'border border-asfalto-300 bg-white text-asfalto-700 hover:bg-asfalto-50 disabled:hover:bg-white',
   danger: 'bg-red-600 text-white hover:bg-red-700 disabled:hover:bg-red-600',
   'danger-outline':
     'border border-red-200 bg-white text-red-700 hover:bg-red-50 disabled:hover:bg-white',

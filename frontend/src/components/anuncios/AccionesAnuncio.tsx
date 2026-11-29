@@ -97,7 +97,7 @@ export function AccionesAnuncio({ anuncio, onActualizado, onEliminado }: Accione
           Eliminar
         </Button>
         {accion && (
-          <span role="status" className="text-sm font-medium text-slate-600">
+          <span role="status" className="text-sm font-medium text-asfalto-600">
             {TEXTO_OCUPADO[accion]}
           </span>
         )}

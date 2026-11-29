@@ -15,7 +15,7 @@ export function TextField({ label, error, id, className, ...props }: TextFieldPr
 
   return (
     <div>
-      <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={inputId} className="block text-sm font-medium text-asfalto-700">
         {label}
       </label>
       <input

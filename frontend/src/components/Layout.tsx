@@ -6,40 +6,41 @@ import { buttonClasses } from './ui/buttonStyles'
 import { CarIcon, PlusIcon } from './ui/icons'
 
 const linkBase =
-  'block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700'
+  'block rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ' +
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400'
 
 function navLinkClass({ isActive }: { isActive: boolean }) {
   return cx(
     linkBase,
     isActive
-      ? 'bg-blue-50 text-blue-700'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+      ? 'bg-white/10 text-senal-300'
+      : 'text-asfalto-200 hover:bg-white/10 hover:text-white',
   )
 }
 
 const navLinkButtonClass = cx(
   linkBase,
-  'w-full text-left text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+  'w-full text-left text-asfalto-200 hover:bg-white/10 hover:text-white',
 )
 
 const footerLinkClass =
-  'rounded text-sm text-slate-600 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700'
+  'rounded text-sm text-asfalto-300 hover:text-senal-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400'
 
-/** Logo: ícono de auto sobre azul y el nombre del sitio. */
+/** Logo: el nombre del sitio sobre una placa, con el código del país en la franja oscura. */
 function Marca({ className }: { className?: string }) {
   return (
     <span
-      className={cx('flex items-center gap-2.5 text-lg font-extrabold tracking-tight', className)}
+      className={cx(
+        'inline-flex items-stretch overflow-hidden rounded-md border-2 border-asfalto-900 bg-senal-400 text-asfalto-900 shadow-[0_0_0_1px_rgb(255_255_255/0.25)]',
+        className,
+      )}
     >
-      <span
-        aria-hidden="true"
-        className="flex size-9 items-center justify-center rounded-xl bg-blue-700 text-white shadow-sm"
-      >
-        <CarIcon className="size-5" />
+      <span className="flex items-center gap-1.5 px-2.5 py-0.5 font-display text-xl font-bold tracking-normal">
+        <CarIcon className="size-4" />
+        AutoMercado
       </span>
-      <span>
-        AutoMercado <span className="text-blue-700">PA</span>
+      <span className="flex items-center bg-asfalto-900 px-1.5 font-display text-sm font-bold tracking-wider text-senal-400">
+        PA
       </span>
     </span>
   )
@@ -52,19 +53,20 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 bg-asfalto-900 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 py-3 sm:px-6 lg:px-8">
           <Link
             to="/"
+            aria-label="AutoMercado PA, ir al inicio"
             onClick={closeMenu}
-            className="rounded-lg text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
           >
             <Marca />
           </Link>
 
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 md:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-lg text-asfalto-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400 md:hidden"
             aria-expanded={menuOpen}
             aria-controls="menu-principal"
             aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -92,7 +94,7 @@ export function Layout() {
             aria-label="Principal"
             onClick={closeMenu}
             className={cx(
-              'basis-full border-t border-slate-100 pt-2 md:block md:flex-1 md:basis-auto md:border-0 md:pt-0',
+              'basis-full border-t border-white/10 pt-2 md:block md:flex-1 md:basis-auto md:border-0 md:pt-0',
               menuOpen ? 'block' : 'hidden',
             )}
           >
@@ -146,11 +148,11 @@ export function Layout() {
                     <li className="flex items-center gap-2 px-3 py-1 md:max-w-56 md:pl-4">
                       <span
                         aria-hidden="true"
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-senal-400 text-sm font-bold text-asfalto-900"
                       >
                         {usuario.nombre.trim().charAt(0).toUpperCase()}
                       </span>
-                      <span className="truncate text-sm font-medium text-slate-800">
+                      <span className="truncate text-sm font-semibold text-white">
                         {usuario.nombre}
                       </span>
                     </li>
@@ -183,23 +185,25 @@ export function Layout() {
             </ul>
           </nav>
         </div>
+        <div aria-hidden="true" className="linea-calzada h-[3px]" />
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Outlet />
       </main>
 
-      <footer className="mt-8 border-t border-slate-200 bg-white">
+      <footer className="mt-8 bg-asfalto-900 text-asfalto-300">
+        <div aria-hidden="true" className="linea-calzada h-[3px]" />
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
-            <Marca className="text-base" />
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600">
+            <Marca />
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-asfalto-300">
               Compra y vende vehículos nuevos y usados en Panamá. Cada anuncio lo revisa un
               administrador antes de publicarse.
             </p>
           </div>
           <nav aria-label="Pie de página">
-            <h2 className="text-sm font-semibold text-slate-900">Explorar</h2>
+            <h2 className="font-display text-lg font-bold tracking-wide text-white">Explorar</h2>
             <ul className="mt-3 space-y-2">
               <li>
                 <Link to="/" className={footerLinkClass}>
@@ -214,14 +218,14 @@ export function Layout() {
             </ul>
           </nav>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Para vendedores</h2>
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-600">
+            <h2 className="font-display text-lg font-bold tracking-wide text-white">Para vendedores</h2>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-asfalto-300">
               Publica tu vehículo con hasta 10 fotos y gestiona tus anuncios desde un solo lugar.
             </p>
           </div>
         </div>
-        <div className="border-t border-slate-100">
-          <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+        <div className="border-t border-white/10">
+          <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-asfalto-400 sm:px-6 lg:px-8">
             © {new Date().getFullYear()} AutoMercado PA · Proyecto final — Tópicos Especiales II,
             UTP
           </p>

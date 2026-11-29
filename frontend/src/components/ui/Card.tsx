@@ -10,7 +10,7 @@ export function Card({ padded = true, className, ...props }: CardProps) {
   return (
     <div
       className={cx(
-        'rounded-2xl border border-slate-200/80 bg-white shadow-card',
+        'rounded-xl border border-asfalto-200 bg-white shadow-card',
         padded && 'p-5 sm:p-6',
         className,
       )}
