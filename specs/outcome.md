@@ -18,7 +18,7 @@ El proyecto se desarrolla con **ODD (Outcome-Driven Development)**: primero se d
 
 **Para el vendedor:** publicar un anuncio completo en pocos pasos, con fotos y datos del vehículo, y administrar todas sus publicaciones desde un perfil propio.
 
-**Para el administrador:** mantener un marketplace confiable con mínimo esfuerzo manual. El panel administrativo muestra el estado de todos los anuncios y vendedores y permite aprobar, editar o retirar publicaciones.
+**Para el administrador:** mantener un marketplace confiable con mínimo esfuerzo manual. El panel administrativo muestra el estado de todos los anuncios y vendedores y permite aprobar, rechazar o retirar publicaciones.
 
 **Para el proceso de desarrollo:** demostrar que la IA puede acelerar el ciclo completo de desarrollo de software **sin sacrificar calidad**, usando agentes de IA en cada etapa (especificación, diseño, implementación, pruebas, revisión, seguridad y despliegue), con puertas de calidad automáticas y revisión humana.
 

@@ -15,6 +15,7 @@ API REST del backend (FastAPI). Este documento es el contrato entre `backend-dev
 - IDs enteros. Precios en dólares enteros (USD). Kilometraje entero en km.
 - Fechas en ISO 8601 y UTC, por ejemplo `2026-12-03T15:20:00Z`.
 - Los textos de entrada se recortan antes de validar (RN-18).
+- Un parámetro de query vacío o con solo espacios (`?precio_max=`, `?q=`) se trata como si no se hubiera enviado: toma su valor por defecto o, si es obligatorio, responde 422 `<parámetro>: es obligatorio` (por ejemplo, `ids=` en el comparador).
 - Las listas sin paginación se devuelven como un arreglo JSON. Las paginadas, con el formato de "Paginación".
 - CORS: se permite el origen de `FRONTEND_URL`.
 - En el código, las rutas fijas (`/api/anuncios/opciones`, `/api/anuncios/comparar`) se declaran antes que `/api/anuncios/{id}`, para que no se confundan con un ID.
@@ -29,7 +30,7 @@ API REST del backend (FastAPI). Este documento es el contrato entre `backend-dev
   | Público | Cualquiera, con o sin token. El token se ignora, salvo en `GET /api/anuncios/{id}` |
   | Autenticado | Cualquier usuario activo con token válido |
   | Vendedor | Usuario con rol `vendedor` |
-  | Dueño | El vendedor dueño del anuncio |
+  | Dueño | El vendedor dueño del anuncio. El rol que tiene acceso es `vendedor`: un comprador o el admin reciben 403 por rol, exista o no el anuncio. Otro vendedor recibe 404 si el anuncio no es público y 403 si lo es (RN-26) |
   | Admin | Usuario con rol `admin` |
 
 ### Errores
@@ -85,17 +86,17 @@ Ejemplo: `{"detail": "password: debe tener al menos 8 caracteres"}`.
 Cuando una petición tiene varios problemas, responde el primero de esta lista (salvo en los endpoints que indican su propio orden: fotos y comparador):
 
 1. 401: falta el token o no sirve (en endpoints que lo exigen).
-2. 403: el rol no tiene acceso al endpoint.
+2. 403: el rol no tiene acceso al endpoint (en los endpoints de dueño, todo rol que no sea `vendedor`).
 3. 422: validación de ruta, query y cuerpo.
-4. 404: el recurso no existe o no es visible.
+4. 404: el recurso no existe o no es visible para quien lo pide (un anuncio no público solo es visible para su dueño y el admin, RN-13).
 5. 403: el usuario no es el dueño.
 6. 400 o 409: regla de negocio o conflicto.
 
-En `POST /api/chat`: 422 → 429 → (bloqueo, 200) → 503.
+En `POST /api/chat`: 422 → 429 → (bloqueo, 200) → (sin resultados, 200) → (tope diario, 200) → 503.
 
 ### Paginación
 
-Query: `page` (entero ≥ 1, por defecto 1) y `page_size` (entero de 1 a 50, por defecto 12). Fuera de esos rangos → 422 (RN-40).
+Query: `page` (entero de 1 a 10 000, por defecto 1) y `page_size` (entero de 1 a 50, por defecto 12). Fuera de esos rangos → 422 (RN-40).
 
 ```json
 {
@@ -129,7 +130,7 @@ Objetos que se repiten en varias respuestas.
 }
 ```
 
-Nunca incluye `password` ni `password_hash`.
+Nunca incluye `password` ni `password_hash`. `telefono` puede ser `null` en compradores y en el admin; un vendedor siempre lo tiene (RN-5).
 
 ### `AuthRespuesta`
 
@@ -242,7 +243,7 @@ Todos los campos son obligatorios excepto `caracteristicas`. Los campos que no e
 }
 ```
 
-`fotos` va ordenado por `orden`. `vendedor.telefono` puede ser `null`.
+`fotos` va ordenado por `orden`. `vendedor.telefono` siempre tiene valor, porque es obligatorio para los vendedores (RN-5).
 
 ### `AnuncioGestion` ("Mis anuncios")
 
@@ -324,7 +325,7 @@ Crea una cuenta de comprador o vendedor y deja la sesión iniciada (RN-2 a RN-5,
   | `nombre` | string | Sí | 2 a 100 caracteres |
   | `email` | string | Sí | Email válido, 255 caracteres como máximo. Se guarda en minúsculas |
   | `password` | string | Sí | 8 a 128 caracteres |
-  | `telefono` | string o `null` | No | 7 a 20 caracteres: dígitos, espacios, `+`, `-`, `(`, `)` |
+  | `telefono` | string o `null` | Solo si `rol` = `vendedor` | 7 a 20 caracteres: dígitos, espacios, `+`, `-`, `(`, `)`. Ausente, `null`, vacío o con solo espacios cuenta como "sin teléfono": en un comprador se guarda `null` |
   | `rol` | string | Sí | `comprador` o `vendedor` |
 
   ```json
@@ -344,6 +345,9 @@ Crea una cuenta de comprador o vendedor y deja la sesión iniciada (RN-2 a RN-5,
   |---|---|---|
   | 409 | Ya existe una cuenta con ese email (sin distinguir mayúsculas) | `Ya existe una cuenta con ese email.` |
   | 422 | Datos inválidos, incluido `rol` = `admin` | Ver "Mensajes de validación" |
+  | 422 | `rol` = `vendedor` sin teléfono (ausente, `null`, vacío o con solo espacios) | `telefono: es obligatorio para vendedores` |
+
+  La comprobación del teléfono del vendedor se hace después de validar cada campo por separado: si otro campo es inválido, se responde el error de ese campo.
 
 ### `POST /api/auth/login`
 
@@ -375,7 +379,7 @@ Estos dos 401 valen para todos los endpoints con acceso Autenticado, Vendedor, D
 
 ## #7 — Anuncios del vendedor
 
-Errores comunes de esta sección: 401 (sin token o token inválido), 403 `No tienes permiso para realizar esta acción.` (no es vendedor, o no es el dueño), 404 `Anuncio no encontrado.` (el ID no existe) y 422 (`id` no es un entero o datos inválidos).
+Errores comunes de esta sección: 401 (sin token o token inválido), 403 `No tienes permiso para realizar esta acción.` (no es vendedor, o el anuncio es público pero de otro vendedor), 404 `Anuncio no encontrado.` (el ID no existe, o el anuncio no es público y es de otro vendedor, RN-26) y 422 (`id` no es un entero o datos inválidos).
 
 ### `POST /api/anuncios`
 
@@ -388,11 +392,19 @@ Publica un anuncio nuevo en estado `pendiente` (RN-15 a RN-17).
 
 ### `PUT /api/anuncios/{id}`
 
-Reemplaza el contenido del anuncio (RN-24, RN-27). Si estaba `rechazado`, pasa a `pendiente` y se borra el motivo; en los demás estados se mantiene.
+Reemplaza el contenido del anuncio y lo deja en `pendiente` para que el administrador lo revise otra vez (RN-21, RN-24, RN-27):
+
+| Estado antes | Estado después | Efectos |
+|---|---|---|
+| `pendiente` | `pendiente` | — (T4) |
+| `rechazado` | `pendiente` | `motivo_rechazo` = `null` (T5) |
+| `aprobado` o `pausado` | `pendiente` | `aprobado_en` = `null`; deja de ser público y sale del chat; se borra su embedding (T6, T7) |
+
+Toda edición cuenta, aunque los datos sean iguales a los actuales.
 
 - **Acceso:** Dueño.
 - **Request:** `AnuncioEntrada` (completo).
-- **Response 200:** `AnuncioDetalle` actualizado.
+- **Response 200:** `AnuncioDetalle` actualizado, con `estado` = `pendiente`, `motivo_rechazo` = `null` y `aprobado_en` = `null`.
 - **Errores:** 401, 403, 404, 422, y:
 
   | Código | Cuándo | `detail` |
@@ -448,7 +460,7 @@ Sube una o varias fotos y las agrega al final (RN-29 a RN-33).
   | 422 | Algún archivo no es JPG, PNG ni WEBP (según su contenido) | `Formato de imagen no permitido. Usa JPG, PNG o WEBP.` |
   | 422 | Algún archivo pesa más de 5 MB | `Cada foto debe pesar como máximo 5 MB.` |
 
-  Orden: 401 → 422 (falta `archivos`) → 404 → 403 → 400 (retirado, después máximo de fotos) → 422 (formato, después tamaño, archivo por archivo). Si hay un error, no se guarda ninguna foto de la subida.
+  Orden: 401 → 403 (rol: comprador o admin) → 422 (falta `archivos`) → 404 (no existe o no es visible) → 403 (no es el dueño) → 400 (retirado, después máximo de fotos) → 422 (formato, después tamaño, archivo por archivo). Si hay un error, no se guarda ninguna foto de la subida.
 
 ### `DELETE /api/anuncios/{id}/fotos/{foto_id}`
 
@@ -686,7 +698,7 @@ Todos los anuncios, de cualquier estado y vendedor, los más nuevos primero (RN-
 
 ### `POST /api/admin/anuncios/{id}/aprobar`
 
-`pendiente` → `aprobado` (T2): guarda `aprobado_en` y genera el embedding (RN-68).
+`pendiente` → `aprobado` (T2): guarda `aprobado_en` con la fecha de esta aprobación (también si el anuncio ya se había aprobado antes de que el dueño lo editara) y genera el embedding (RN-68).
 
 - **Acceso:** Admin. Sin cuerpo.
 - **Response 200:** `AnuncioDetalle` con `estado` = `aprobado`.
@@ -738,7 +750,7 @@ Activa o desactiva un usuario (RN-51).
 
 ### `POST /api/chat`
 
-Asistente RAG que recomienda y compara vehículos del catálogo, con guardrails (RN-74 a RN-90).
+Asistente RAG que recomienda y compara vehículos del catálogo, con guardrails (RN-74 a RN-91).
 
 - **Acceso:** Público.
 - **Request:**
@@ -765,7 +777,7 @@ Asistente RAG que recomienda y compara vehículos del catálogo, con guardrails 
   | Campo | Tipo | Descripción |
   |---|---|---|
   | `respuesta` | string | Texto para el usuario. Cita los anuncios como `[#ID]` |
-  | `vehiculos` | arreglo de `AnuncioResumen` | Los anuncios citados, en el orden en que se citan por primera vez y sin repetir (en el resumen sin LLM, todos los recuperados) |
+  | `vehiculos` | arreglo de `AnuncioResumen` | Los anuncios citados, en el orden en que se citan por primera vez y sin repetir (en el resumen sin LLM y en la respuesta de tope diario, todos los recuperados) |
   | `bloqueado` | booleano | `true` si el guardrail de entrada bloqueó el mensaje |
 
   Respuesta normal:
@@ -793,6 +805,16 @@ Asistente RAG que recomienda y compara vehículos del catálogo, con guardrails 
 
   Sin resultados (RN-79): `respuesta` = `No encontré vehículos en el catálogo con esos criterios. Prueba con otro presupuesto, otro tipo de vehículo o menos filtros.`, `vehiculos` = `[]`, `bloqueado` = `false`.
 
+  Tope diario alcanzado (RN-91), sin llamar al LLM:
+
+  ```json
+  {
+    "respuesta": "El asistente alcanzó su límite de respuestas por hoy. Estos son los vehículos del catálogo que encontré para tu búsqueda:\n- [#12] Hyundai Tucson 2019: $16,900, 72,000 km, Automática, Gasolina.",
+    "vehiculos": [ { "id": 12, "...": "AnuncioResumen" } ],
+    "bloqueado": false
+  }
+  ```
+
 - **Errores:**
 
   | Código | Cuándo | `detail` |
@@ -803,7 +825,9 @@ Asistente RAG que recomienda y compara vehículos del catálogo, con guardrails 
   | 503 | `LLMCuotaAgotada` | `El asistente alcanzó su límite de uso por hoy. Intenta más tarde.` |
   | 503 | `LLMNoDisponible` | `El asistente no está disponible en este momento. Intenta más tarde.` |
 
-  Un mensaje bloqueado o sin resultados nunca da 503, porque no llama al LLM.
+  Un mensaje bloqueado, sin resultados o con el tope diario alcanzado nunca da 503, porque no llama al LLM.
+
+  La IP del límite de 429 sale de la conexión o de `X-Forwarded-For`, según `PROXIES_CONFIABLES` (RN-84).
 
 ---
 
@@ -813,12 +837,12 @@ Estos issues no agregan endpoints; agregan scripts y servicios internos. Se corr
 
 | Issue | Comando | Qué hace |
 |---|---|---|
-| #13 | `uv run python -m app.scripts.seed` | Carga los datos de la demo (RN-53 a RN-58). Necesita `SEED_PASSWORD` |
+| #13 | `uv run python -m app.scripts.seed` | Carga los datos de la demo (RN-53 a RN-58). Necesita `SEED_PASSWORD` y `SEED_ADMIN_PASSWORD` |
 | #15 | `uv run python -m app.scripts.reindexar` | Genera o actualiza los embeddings del catálogo (RN-72) |
 
 La capa de LLM (#14) es un módulo interno (RN-59 a RN-66) que usan `POST /api/chat` y los embeddings.
 
-Variables de entorno que agregan estos issues (van a `.env.example` sin valor real): `SEED_PASSWORD` (#13) y `OLLAMA_EMBEDDING_MODEL` (#14, por defecto `nomic-embed-text`). Las demás ya están en `.env.example`.
+Variables de entorno: `SEED_PASSWORD` y `SEED_ADMIN_PASSWORD` (#13), `OLLAMA_EMBEDDING_MODEL` (#14, por defecto `nomic-embed-text`), y `LLM_MAX_LLAMADAS_DIA` y `PROXIES_CONFIABLES` (#17). La lista de las que faltan en `.env.example` y la regla de los valores vacíos están en RN-92.
 
 ---
 
@@ -850,6 +874,7 @@ Mensajes fijos de la API. Las pruebas comparan el texto exacto.
 | 404 | `Usuario no encontrado.` | `PATCH /api/admin/usuarios/{id}` |
 | 404 | `Recurso no encontrado.` | Ruta que no existe |
 | 409 | `Ya existe una cuenta con ese email.` | Registro |
+| 422 | `telefono: es obligatorio para vendedores` | Registro |
 | 422 | `Formato de imagen no permitido. Usa JPG, PNG o WEBP.` | `POST .../fotos` |
 | 422 | `Cada foto debe pesar como máximo 5 MB.` | `POST .../fotos` |
 | 422 | `ids: debe ser una lista de números enteros separados por comas` | Comparador |
@@ -868,3 +893,4 @@ Respuestas fijas del chat (código 200):
 | Bloqueado (RN-86) | `No puedo ayudarte con esa solicitud. Solo puedo recomendar y comparar vehículos del catálogo.` |
 | Sin resultados (RN-79) | `No encontré vehículos en el catálogo con esos criterios. Prueba con otro presupuesto, otro tipo de vehículo o menos filtros.` |
 | Resumen sin LLM (RN-89) | Primera línea: `Estos son los vehículos del catálogo que encontré para tu búsqueda:` |
+| Tope diario alcanzado (RN-91) | Primera línea: `El asistente alcanzó su límite de respuestas por hoy. Estos son los vehículos del catálogo que encontré para tu búsqueda:` |
