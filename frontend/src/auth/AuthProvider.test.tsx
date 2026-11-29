@@ -202,7 +202,6 @@ describe('CA-6.26 sesión guardada al recargar la página', () => {
     renderAt('/')
 
     expect(llamadasA('GET', '/auth/me')).toHaveLength(0)
-    expect(fetchMock).not.toHaveBeenCalled()
     expect(within(menuPrincipal()).getByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
   })
 })

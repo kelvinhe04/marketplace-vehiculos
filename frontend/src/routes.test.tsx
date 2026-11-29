@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { routes } from './routes'
 
 function renderAt(path: string) {
@@ -58,11 +58,24 @@ describe('layout', () => {
 })
 
 describe('rutas', () => {
-  it('la ruta / muestra el catálogo', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('la ruta / muestra el catálogo', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ items: [], total: 0, page: 1, page_size: 12, pages: 0 }), {
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    )
     renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeInTheDocument()
-    expect(screen.getByText('Próximamente')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Encuentra tu próximo vehículo' }),
+    ).toBeInTheDocument()
+    await screen.findByText('No encontramos vehículos con esos filtros.')
   })
 
   it.each([

@@ -1,0 +1,59 @@
+import { Link } from 'react-router'
+import type { AnuncioResumen } from '../../api/types'
+import { COMBUSTIBLES, TRANSMISIONES, tituloAnuncio } from '../../lib/anuncios'
+import { urlFoto } from '../../lib/fotos'
+import { formatearKm, formatearPrecio } from '../../lib/formato'
+import { CarIcon } from '../ui/icons'
+import { Placa } from './Placa'
+
+const etiqueta = (lista: ReadonlyArray<{ value: string; label: string }>, valor: string) =>
+  lista.find((opcion) => opcion.value === valor)?.label ?? valor
+
+/** Tarjeta del catálogo: toda ella es un enlace al detalle del anuncio. */
+export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
+  const ficha = [
+    formatearKm(anuncio.kilometraje),
+    etiqueta(TRANSMISIONES, anuncio.transmision),
+    etiqueta(COMBUSTIBLES, anuncio.combustible),
+  ].join(' · ')
+
+  return (
+    <li>
+      <Link
+        to={`/anuncios/${anuncio.id}`}
+        className="group flex h-full flex-col overflow-hidden rounded-xl border border-asfalto-200 bg-white shadow-card transition-colors hover:border-asfalto-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
+      >
+        <div className="relative aspect-[4/3] bg-asfalto-100">
+          {anuncio.foto_portada ? (
+            <img
+              src={urlFoto(anuncio.foto_portada)}
+              alt=""
+              loading="lazy"
+              className="size-full object-cover"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex size-full items-center justify-center text-asfalto-300"
+            >
+              <CarIcon className="size-16" />
+            </div>
+          )}
+          <Placa className="absolute top-3 left-3">
+            {anuncio.condicion === 'nuevo' ? 'Nuevo' : 'Usado'}
+          </Placa>
+        </div>
+        <div className="flex flex-1 flex-col gap-1 p-4">
+          <h3 className="text-xl leading-tight font-semibold text-asfalto-900 group-hover:text-selva-700">
+            {tituloAnuncio(anuncio)}
+          </h3>
+          <p className="numeros-tabulares font-display text-3xl font-bold text-asfalto-900">
+            {formatearPrecio(anuncio.precio)}
+          </p>
+          <p className="mt-1 text-sm text-asfalto-600">{ficha}</p>
+          <p className="text-sm text-asfalto-500">{anuncio.ubicacion}</p>
+        </div>
+      </Link>
+    </li>
+  )
+}
