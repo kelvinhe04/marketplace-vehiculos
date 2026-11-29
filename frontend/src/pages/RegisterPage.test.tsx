@@ -387,7 +387,7 @@ describe('CA-6.17 registro exitoso', () => {
     await user.click(screen.getByRole('radio', { name: 'Comprador' }))
     await user.click(crearCuenta())
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Catálogo' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Encuentra tu próximo vehículo' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
     expect(localStorage.getItem(TOKEN)).toBe('tok-comprador')
     expect(within(menuPrincipal()).getByText('Luis Pérez')).toBeInTheDocument()

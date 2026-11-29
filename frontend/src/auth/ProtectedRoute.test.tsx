@@ -62,7 +62,7 @@ describe('CA-6.23 visitante en una página protegida', () => {
 
   it('CA-6.23 las páginas públicas no piden iniciar sesión', () => {
     for (const [pagina, titulo] of [
-      ['/', 'Catálogo'],
+      ['/', 'Encuentra tu próximo vehículo'],
       ['/comparar', 'Comparar vehículos'],
       ['/anuncios/7', 'Detalle del anuncio'],
       ['/vendedores/3', 'Perfil del vendedor'],

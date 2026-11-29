@@ -112,7 +112,7 @@ describe('CA-6.22 cerrar sesión', () => {
     expect(await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(localStorage.getItem(TOKEN)).toBeNull()
     expect(router.state.location.pathname).toBe('/')
-    expect(screen.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Encuentra tu próximo vehículo' })).toBeInTheDocument()
     expect(within(menuPrincipal()).queryByText('Ana Castillo')).not.toBeInTheDocument()
     expect(within(menuPrincipal()).getByRole('link', { name: 'Registrarse' })).toBeInTheDocument()
   })

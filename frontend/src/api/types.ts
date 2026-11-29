@@ -60,3 +60,37 @@ export interface AnuncioDetalle extends AnuncioEntrada {
   actualizado_en: string
   aprobado_en: string | null
 }
+
+/** Tarjeta de un anuncio en el catálogo (`AnuncioResumen` de `specs/api.md`). */
+export interface AnuncioResumen {
+  id: number
+  marca: string
+  modelo: string
+  anio: number
+  precio: number
+  kilometraje: number
+  condicion: Condicion
+  tipo_carroceria: TipoCarroceria
+  transmision: Transmision
+  combustible: Combustible
+  ubicacion: string
+  foto_portada: string | null
+}
+
+export interface Pagina<T> {
+  items: T[]
+  total: number
+  page: number
+  page_size: number
+  pages: number
+}
+
+/** Valores para llenar los filtros del catálogo (`GET /api/anuncios/opciones`). */
+export interface OpcionesFiltro {
+  marcas: string[]
+  tipos_carroceria: TipoCarroceria[]
+  transmisiones: Transmision[]
+  combustibles: Combustible[]
+  condiciones: Condicion[]
+  ordenes: string[]
+}
