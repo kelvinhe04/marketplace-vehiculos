@@ -1,5 +1,104 @@
-import { PlaceholderPage } from '../components/PlaceholderPage'
+import { useState, type FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { ApiError } from '../api/client'
+import { rutaPorRol } from '../auth/rutaPorRol'
+import { useAuth } from '../auth/useAuth'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { ErrorMessage } from '../components/ui/ErrorMessage'
+import { TextField } from '../components/ui/TextField'
+
+const OBLIGATORIO = 'Este campo es obligatorio.'
+
+interface LoginState {
+  /** Página desde la que se llegó, para volver a ella después de iniciar sesión. */
+  from?: string
+  /** Aviso que se muestra arriba del formulario (por ejemplo, sesión expirada). */
+  aviso?: string
+}
+
+type Campo = 'email' | 'password'
 
 export function LoginPage() {
-  return <PlaceholderPage title="Iniciar sesión" />
+  const { login } = useAuth()
+  const navigate = useNavigate()
+  const state = useLocation().state as LoginState | null
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({})
+  const [errorApi, setErrorApi] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const nuevos: Partial<Record<Campo, string>> = {}
+    if (!email.trim()) nuevos.email = OBLIGATORIO
+    if (!password) nuevos.password = OBLIGATORIO
+    setErrores(nuevos)
+    if (Object.keys(nuevos).length > 0) return
+
+    setErrorApi(null)
+    setEnviando(true)
+    try {
+      const usuario = await login(email, password)
+      navigate(state?.from ?? rutaPorRol(usuario.rol), { replace: true })
+    } catch (error) {
+      setErrorApi(
+        error instanceof ApiError ? error.detail : 'No se pudo iniciar sesión. Intenta de nuevo.',
+      )
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-md">
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Iniciar sesión</h1>
+
+      {state?.aviso && (
+        <p
+          role="status"
+          className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900"
+        >
+          {state.aviso}
+        </p>
+      )}
+
+      <Card className="mt-6">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+          <TextField
+            label="Email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            error={errores.email}
+          />
+          <TextField
+            label="Contraseña"
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            error={errores.password}
+          />
+          {errorApi && <ErrorMessage message={errorApi} />}
+          <Button type="submit" className="w-full" disabled={enviando} aria-busy={enviando}>
+            Iniciar sesión
+          </Button>
+        </form>
+      </Card>
+
+      <p className="mt-6 text-center text-sm text-slate-600">
+        ¿No tienes cuenta?{' '}
+        <Link to="/registro" className="font-semibold text-slate-900 underline">
+          Regístrate
+        </Link>
+      </p>
+    </section>
+  )
 }

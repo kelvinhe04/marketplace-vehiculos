@@ -6,6 +6,7 @@ import { Card } from './Card'
 import { EmptyState } from './EmptyState'
 import { ErrorMessage } from './ErrorMessage'
 import { Spinner } from './Spinner'
+import { TextField } from './TextField'
 
 describe('Button', () => {
   it('es type="button" por defecto y ejecuta onClick', async () => {
@@ -94,5 +95,22 @@ describe('ErrorMessage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
     expect(onRetry).toHaveBeenCalledOnce()
+  })
+})
+
+describe('TextField', () => {
+  it('asocia la etiqueta con el campo', () => {
+    render(<TextField label="Nombre" />)
+
+    expect(screen.getByLabelText('Nombre')).toBeInTheDocument()
+    expect(screen.getByLabelText('Nombre')).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('muestra el error y lo asocia al campo', () => {
+    render(<TextField label="Email" error="Este campo es obligatorio." />)
+
+    const input = screen.getByLabelText('Email')
+    expect(input).toHaveAttribute('aria-invalid', 'true')
+    expect(input).toHaveAccessibleDescription('Este campo es obligatorio.')
   })
 })

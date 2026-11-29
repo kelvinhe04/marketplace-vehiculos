@@ -1,5 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { API_URL, ApiError, TOKEN_KEY, del, get, patch, post, put, upload } from './client'
+import {
+  API_URL,
+  ApiError,
+  TOKEN_KEY,
+  del,
+  get,
+  onUnauthorized,
+  patch,
+  post,
+  put,
+  upload,
+} from './client'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -46,6 +57,10 @@ describe('cliente HTTP', () => {
     expect(lastCall().url).toBe(`${API_URL}/anuncios?marca=Toyota&anio=2020`)
   })
 
+  it('guarda el token en la clave marketplace.token', () => {
+    expect(TOKEN_KEY).toBe('marketplace.token')
+  })
+
   it('envía el token del localStorage en el encabezado Authorization', async () => {
     localStorage.setItem(TOKEN_KEY, 'abc123')
     fetchMock.mockResolvedValue(jsonResponse({ ok: true }))
@@ -53,6 +68,15 @@ describe('cliente HTTP', () => {
     await get('/auth/me')
 
     expect(lastCall().headers.Authorization).toBe('Bearer abc123')
+  })
+
+  it('no envía el token en las peticiones anónimas', async () => {
+    localStorage.setItem(TOKEN_KEY, 'abc123')
+    fetchMock.mockResolvedValue(jsonResponse({ ok: true }))
+
+    await post('/auth/login', {}, { anonymous: true })
+
+    expect(lastCall().headers.Authorization).toBeUndefined()
   })
 
   it('envía el cuerpo como JSON en POST, PUT y PATCH', async () => {
@@ -136,5 +160,46 @@ describe('cliente HTTP', () => {
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error).toMatchObject({ status: 0 })
+  })
+
+  describe('aviso de 401 con token', () => {
+    it('avisa a los oyentes con el token enviado cuando una petición con token recibe 401', async () => {
+      localStorage.setItem(TOKEN_KEY, 'abc123')
+      fetchMock.mockResolvedValue(jsonResponse({ detail: 'Sesión inválida o expirada.' }, 401))
+      const listener = vi.fn()
+      const unsubscribe = onUnauthorized(listener)
+
+      const error = await get('/auth/me').catch((e: unknown) => e)
+
+      expect(listener).toHaveBeenCalledExactlyOnceWith('abc123')
+      expect(error).toMatchObject({ status: 401, detail: 'Sesión inválida o expirada.' })
+      unsubscribe()
+    })
+
+    it('no avisa si la petición no llevaba token', async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ detail: 'Email o contraseña incorrectos.' }, 401))
+      const listener = vi.fn()
+      const unsubscribe = onUnauthorized(listener)
+
+      await post('/auth/login', {}).catch(() => undefined)
+
+      expect(listener).not.toHaveBeenCalled()
+      unsubscribe()
+    })
+
+    it('no avisa con otros errores ni después de cancelar la suscripción', async () => {
+      localStorage.setItem(TOKEN_KEY, 'abc123')
+      const listener = vi.fn()
+      const unsubscribe = onUnauthorized(listener)
+
+      fetchMock.mockResolvedValue(jsonResponse({ detail: 'No tienes permiso.' }, 403))
+      await get('/admin/resumen').catch(() => undefined)
+      expect(listener).not.toHaveBeenCalled()
+
+      unsubscribe()
+      fetchMock.mockResolvedValue(jsonResponse({ detail: 'Sesión inválida o expirada.' }, 401))
+      await get('/auth/me').catch(() => undefined)
+      expect(listener).not.toHaveBeenCalled()
+    })
   })
 })

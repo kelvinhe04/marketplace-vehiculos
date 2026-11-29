@@ -17,8 +17,12 @@ describe('layout', () => {
     expect(screen.getByRole('link', { name: /Marketplace de Vehículos/ })).toBeInTheDocument()
 
     const nav = screen.getByRole('navigation', { name: 'Principal' })
-    for (const name of ['Catálogo', 'Comparar', 'Publicar', 'Iniciar sesión']) {
+    for (const name of ['Catálogo', 'Comparar', 'Iniciar sesión', 'Registrarse']) {
       expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
+    }
+    // Sin sesión no se ven los enlaces de vendedor ni de admin.
+    for (const name of ['Publicar', 'Mis anuncios', 'Panel admin']) {
+      expect(within(nav).queryByRole('link', { name })).not.toBeInTheDocument()
     }
 
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
@@ -63,19 +67,25 @@ describe('rutas', () => {
 
   it.each([
     ['/anuncios/7', 'Detalle del anuncio'],
-    ['/anuncios/7/editar', 'Editar anuncio'],
     ['/comparar', 'Comparar vehículos'],
     ['/login', 'Iniciar sesión'],
     ['/registro', 'Crear cuenta'],
     ['/vendedores/3', 'Perfil del vendedor'],
-    ['/mis-anuncios', 'Mis anuncios'],
-    ['/publicar', 'Publicar anuncio'],
-    ['/admin', 'Panel de administración'],
   ])('la ruta %s muestra «%s»', (path, title) => {
     renderAt(path)
 
     expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument()
   })
+
+  it.each(['/anuncios/7/editar', '/mis-anuncios', '/publicar', '/admin'])(
+    'la ruta protegida %s lleva a /login si no hay sesión',
+    async (path) => {
+      const router = renderAt(path)
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/login')
+    },
+  )
 
   it('una ruta inexistente muestra la página 404', () => {
     renderAt('/esto-no-existe')
