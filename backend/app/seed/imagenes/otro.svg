@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustración de vehículo tipo otro">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6eef8"/>
+      <stop offset="1" stop-color="#f7f9fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cielo)"/>
+  <rect y="378" width="800" height="72" fill="#cfd6df"/>
+  <ellipse cx="410" cy="380" rx="330" ry="10" fill="#000" opacity="0.12"/>
+  <path d="M150 320 L150 250 Q150 200 230 190 L330 180 Q380 150 450 150 L520 150 Q580 150 610 210 L670 230 Q700 240 700 280 L700 320 Z" fill="#7f8c8d"/>
+  <path d="M300 195 L350 168 L450 168 L450 195 Z M465 195 L465 168 L520 168 L560 210 L465 210 Z" fill="#dbe9f6" opacity="0.9"/>
+  <circle cx="230" cy="330" r="48" fill="#222"/>
+  <circle cx="230" cy="330" r="22" fill="#b8bec6"/>
+  <circle cx="580" cy="330" r="48" fill="#222"/>
+  <circle cx="580" cy="330" r="22" fill="#b8bec6"/>
+</svg>

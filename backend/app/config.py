@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     # Frontend permitido por CORS
     frontend_url: str = "http://localhost:5173"
 
+    # Datos semilla (#13): las lee solo `app/scripts/seed.py`, que las exige (RN-54).
+    seed_password: str = ""
+    seed_admin_password: str = ""
+
     @model_validator(mode="after")
     def exigir_jwt_secret(self) -> Self:
         if not self.jwt_secret.strip():
