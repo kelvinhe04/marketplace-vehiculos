@@ -4,7 +4,7 @@ import { buttonClasses } from '../components/ui/buttonStyles'
 export function NotFoundPage() {
   return (
     <section className="mx-auto max-w-lg py-12 text-center">
-      <p className="text-6xl font-extrabold tracking-tight text-orange-600" aria-hidden="true">
+      <p className="text-6xl font-extrabold tracking-tight text-blue-700" aria-hidden="true">
         404
       </p>
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">

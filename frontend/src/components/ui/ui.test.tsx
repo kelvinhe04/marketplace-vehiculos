@@ -49,7 +49,7 @@ describe('Button', () => {
 describe('Card', () => {
   it('muestra su contenido', () => {
     render(<Card>Contenido</Card>)
-    expect(screen.getByText('Contenido')).toHaveClass('bg-white', 'rounded-xl')
+    expect(screen.getByText('Contenido')).toHaveClass('bg-white', 'rounded-2xl')
   })
 })
 

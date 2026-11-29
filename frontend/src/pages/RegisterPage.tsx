@@ -128,7 +128,7 @@ export function RegisterPage() {
               {ROLES.map(({ valor, etiqueta }) => (
                 <label
                   key={valor}
-                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 has-checked:border-orange-500 has-checked:bg-orange-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-orange-500"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 has-checked:border-blue-700 has-checked:bg-blue-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-blue-700"
                 >
                   <input
                     type="radio"
@@ -136,7 +136,7 @@ export function RegisterPage() {
                     value={valor}
                     checked={datos.rol === valor}
                     onChange={() => elegirRol(valor)}
-                    className="size-4 accent-orange-500"
+                    className="size-4 accent-blue-700"
                   />
                   {etiqueta}
                 </label>
@@ -153,7 +153,7 @@ export function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-slate-600">
         ¿Ya tienes cuenta?{' '}
-        <Link to="/login" className="font-semibold text-slate-900 underline">
+        <Link to="/login" className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800">
           Inicia sesión
         </Link>
       </p>

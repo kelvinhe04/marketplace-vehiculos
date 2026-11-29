@@ -13,7 +13,7 @@ export function Spinner({ label = 'Cargando…', className }: SpinnerProps) {
       className={cx('flex items-center justify-center gap-3 py-10 text-slate-500', className)}
     >
       <svg
-        className="size-6 animate-spin text-orange-500"
+        className="size-6 animate-spin text-blue-700"
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
