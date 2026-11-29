@@ -58,6 +58,16 @@ jobs:
       - name: Formato (ruff format)
         run: uv run ruff format --check .
 
+      # Clave aleatoria en cada ejecución: la app no arranca sin JWT_SECRET (CA-6.14).
+      - name: Generar JWT_SECRET de prueba
+        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      # Comprueba que las migraciones aplican sobre una base vacía y que coinciden con los modelos.
+      - name: Migraciones (alembic upgrade y check)
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+
       - name: Pruebas (pytest)
         run: uv run pytest
 
