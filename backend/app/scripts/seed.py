@@ -8,6 +8,7 @@ Es idempotente: los usuarios se identifican por email y los anuncios por (vended
 modelo, año); lo que ya existe no se vuelve a crear. No genera embeddings (RN-58).
 """
 
+import re
 import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -27,6 +28,8 @@ from app.services.almacenamiento import Almacenamiento, ErrorAlmacenamiento, cre
 from app.services.imagenes import Imagen
 
 IMAGENES_DIR = Path(__file__).resolve().parents[1] / "seed" / "imagenes"
+# Fotos reales por modelo (`<marca>-<modelo>.jpg`); los créditos están en CREDITOS.md.
+FOTOS_DIR = Path(__file__).resolve().parents[1] / "seed" / "fotos"
 LARGO_MINIMO = 8
 LARGO_MAXIMO = 128
 
@@ -93,6 +96,7 @@ def _url_existente(db: Session, tipo: str) -> str | None:
             Usuario.email.in_([u.email for u in USUARIOS]),
             Anuncio.tipo_carroceria == tipo,
             Foto.public_id.is_(None),
+            Foto.url.like("%.svg"),
             Foto.orden == 0,
         )
         .limit(1)
@@ -102,6 +106,18 @@ def _url_existente(db: Session, tipo: str) -> str | None:
 def _subir_ilustracion(almacenamiento: Almacenamiento, tipo: str) -> str:
     contenido = (IMAGENES_DIR / f"{tipo}.svg").read_bytes()
     imagen = Imagen(contenido=contenido, extension="svg", content_type="image/svg+xml")
+    return almacenamiento.guardar(ANUNCIO_ID_COMPARTIDO, imagen).url
+
+
+def _foto_real(marca: str, modelo: str) -> Path | None:
+    """Foto real del modelo si existe; si no, el anuncio usa la ilustración de su tipo."""
+    nombre = re.sub(r"[^a-z0-9]+", "-", f"{marca} {modelo}".lower()).strip("-")
+    ruta = FOTOS_DIR / f"{nombre}.jpg"
+    return ruta if ruta.exists() else None
+
+
+def _subir_foto_real(almacenamiento: Almacenamiento, ruta: Path) -> str:
+    imagen = Imagen(contenido=ruta.read_bytes(), extension="jpg", content_type="image/jpeg")
     return almacenamiento.guardar(ANUNCIO_ID_COMPARTIDO, imagen).url
 
 
@@ -121,14 +137,22 @@ def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime
 
         vendedor_id = vendedores[datos["vendedor"]]
         existe = db.scalar(
-            select(Anuncio.id).where(
+            select(Anuncio).where(
                 Anuncio.vendedor_id == vendedor_id,
                 Anuncio.marca == datos["marca"],
                 Anuncio.modelo == datos["modelo"],
                 Anuncio.anio == datos["anio"],
             )
         )
+        real = _foto_real(datos["marca"], datos["modelo"])
         if existe is not None:
+            # Una carga anterior pudo dejar la ilustración: se cambia por la foto real.
+            foto = existe.fotos[0] if existe.fotos else None
+            if real is not None and foto is not None and foto.url.endswith(".svg"):
+                if str(real) not in urls:
+                    urls[str(real)] = _subir_foto_real(almacenamiento, real)
+                    resumen.fotos_subidas += 1
+                foto.url = urls[str(real)]
             continue
 
         # Las mismas reglas que la API: si un dato semilla no las cumple, falla aquí.
@@ -137,12 +161,17 @@ def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime
         ).model_dump()
 
         tipo = datos["tipo_carroceria"]
-        if tipo not in urls:
-            url = _url_existente(db, tipo)
-            if url is None:
-                url = _subir_ilustracion(almacenamiento, tipo)
+        clave = str(real) if real is not None else tipo
+        if clave not in urls:
+            if real is not None:
+                urls[clave] = _subir_foto_real(almacenamiento, real)
                 resumen.fotos_subidas += 1
-            urls[tipo] = url
+            else:
+                url = _url_existente(db, tipo)
+                if url is None:
+                    url = _subir_ilustracion(almacenamiento, tipo)
+                    resumen.fotos_subidas += 1
+                urls[clave] = url
 
         creado_en = (aprobado_en or ahora - timedelta(hours=HORAS_DESDE_AHORA)) - timedelta(hours=2)
         db.add(
@@ -153,7 +182,7 @@ def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime
                 aprobado_en=aprobado_en,
                 creado_en=creado_en,
                 actualizado_en=aprobado_en or creado_en,
-                fotos=[Foto(url=urls[tipo], public_id=None, orden=0)],
+                fotos=[Foto(url=urls[clave], public_id=None, orden=0)],
                 **campos,
             )
         )
@@ -205,7 +234,7 @@ def main() -> int:
 
     print(
         f"Listo: {resumen.usuarios_creados} usuarios y {resumen.anuncios_creados} anuncios "
-        f"creados ({resumen.fotos_subidas} ilustraciones subidas)."
+        f"creados ({resumen.fotos_subidas} fotos subidas)."
     )
     print("Recuerda reindexar los embeddings del chatbot (RN-58).")
     return 0

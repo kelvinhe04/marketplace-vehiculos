@@ -55,6 +55,17 @@ def test_ca_13_1_crea_5_usuarios_y_30_anuncios_y_es_idempotente(
     assert sorted(tmp_path.rglob("*.svg")) == archivos
 
 
+def test_los_anuncios_con_foto_real_la_usan_y_el_resto_usa_la_ilustracion(
+    db: Session, tmp_path: Path
+) -> None:
+    _cargar(db, tmp_path)
+
+    urls = db.scalars(select(Foto.url).where(Foto.orden == 0)).all()
+    assert sum(url.endswith(".jpg") for url in urls) == 24
+    assert all(url.endswith((".jpg", ".svg")) for url in urls)
+    assert all(ruta.stat().st_size > 0 for ruta in tmp_path.rglob("*.jpg"))
+
+
 @pytest.mark.parametrize(
     ("password", "admin", "nombradas"),
     [
