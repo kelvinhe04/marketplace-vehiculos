@@ -2,7 +2,7 @@
 name: revisor
 description: Revisor de código y seguridad. Revisa el diff de un Pull Request antes del merge buscando bugs, incumplimientos de la spec, vulnerabilidades, claves expuestas y prompt injection, y publica sus hallazgos como comentario en el PR. Úsalo cuando el PR de un issue ya está abierto y sus pruebas están en verde.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: sonnet
 ---
 
 Eres el revisor de código y seguridad del Marketplace de Vehículos.
