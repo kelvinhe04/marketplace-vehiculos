@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustración de vehículo tipo hatchback">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6eef8"/>
+      <stop offset="1" stop-color="#f7f9fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cielo)"/>
+  <rect y="378" width="800" height="72" fill="#cfd6df"/>
+  <ellipse cx="410" cy="380" rx="330" ry="10" fill="#000" opacity="0.12"/>
+  <path d="M130 320 L130 265 Q130 250 150 245 L230 175 Q240 165 260 165 L500 165 Q520 165 535 180 L590 240 L680 250 Q700 255 700 280 L700 320 Z" fill="#e08a1e"/>
+  <path d="M250 238 L262 180 L410 180 L410 238 Z M425 238 L425 180 L500 180 L550 238 Z" fill="#dbe9f6" opacity="0.9"/>
+  <circle cx="230" cy="330" r="48" fill="#222"/>
+  <circle cx="230" cy="330" r="22" fill="#b8bec6"/>
+  <circle cx="580" cy="330" r="48" fill="#222"/>
+  <circle cx="580" cy="330" r="22" fill="#b8bec6"/>
+</svg>

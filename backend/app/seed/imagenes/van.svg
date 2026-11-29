@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustración de vehículo tipo van">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6eef8"/>
+      <stop offset="1" stop-color="#f7f9fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cielo)"/>
+  <rect y="378" width="800" height="72" fill="#cfd6df"/>
+  <ellipse cx="410" cy="380" rx="330" ry="10" fill="#000" opacity="0.12"/>
+  <path d="M90 320 L90 190 Q90 165 115 165 L560 165 Q585 165 600 185 L650 245 L700 255 Q720 260 720 285 L720 320 Z" fill="#16a085"/>
+  <path d="M120 230 L120 185 L260 185 L260 230 Z M275 230 L275 185 L415 185 L415 230 Z M430 230 L430 185 L555 185 L592 230 Z" fill="#dbe9f6" opacity="0.9"/>
+  <circle cx="230" cy="330" r="48" fill="#222"/>
+  <circle cx="230" cy="330" r="22" fill="#b8bec6"/>
+  <circle cx="580" cy="330" r="48" fill="#222"/>
+  <circle cx="580" cy="330" r="22" fill="#b8bec6"/>
+</svg>

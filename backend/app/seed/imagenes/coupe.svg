@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Ilustración de vehículo tipo coupe">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6eef8"/>
+      <stop offset="1" stop-color="#f7f9fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#cielo)"/>
+  <rect y="378" width="800" height="72" fill="#cfd6df"/>
+  <ellipse cx="410" cy="380" rx="330" ry="10" fill="#000" opacity="0.12"/>
+  <path d="M110 320 L110 275 Q110 260 140 255 L280 235 L360 190 Q372 182 390 182 L500 182 Q520 182 535 195 L575 240 L700 255 Q720 260 720 285 L720 320 Z" fill="#8e44ad"/>
+  <path d="M320 232 L378 196 L480 196 L480 232 Z M495 232 L495 196 L515 196 L548 232 Z" fill="#dbe9f6" opacity="0.9"/>
+  <circle cx="230" cy="330" r="48" fill="#222"/>
+  <circle cx="230" cy="330" r="22" fill="#b8bec6"/>
+  <circle cx="580" cy="330" r="48" fill="#222"/>
+  <circle cx="580" cy="330" r="22" fill="#b8bec6"/>
+</svg>
