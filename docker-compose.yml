@@ -1,0 +1,24 @@
+# Base de datos de desarrollo: PostgreSQL 17 con la extensión pgvector.
+# Usa el puerto 5434 para no chocar con un PostgreSQL instalado en la máquina.
+# Las credenciales son solo para desarrollo local.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: marketplace-db
+    environment:
+      POSTGRES_USER: marketplace
+      POSTGRES_PASSWORD: marketplace
+      POSTGRES_DB: marketplace
+    ports:
+      - "5434:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketplace"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
