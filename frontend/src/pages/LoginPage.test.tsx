@@ -244,6 +244,8 @@ describe('CA-6.20 errores de la API al iniciar sesión', () => {
   it('CA-6.20 después de un error se puede reintentar con la contraseña correcta', async () => {
     let intento = 0
     simularApi({
+      // Después de iniciar sesión se abre el catálogo.
+      'GET /anuncios': () => json({ items: [], total: 0, page: 1, page_size: 12, pages: 0 }),
       'POST /auth/login': () =>
         ++intento === 1
           ? json({ detail: 'Email o contraseña incorrectos.' }, 401)
