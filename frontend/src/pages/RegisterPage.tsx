@@ -17,7 +17,7 @@ const ROLES: Array<{ valor: RegistroDatos['rol']; etiqueta: string }> = [
   { valor: 'vendedor', etiqueta: 'Vendedor' },
 ]
 
-type Campo = 'nombre' | 'email' | 'password'
+type Campo = 'nombre' | 'email' | 'password' | 'telefono'
 
 function validar(datos: RegistroDatos): Partial<Record<Campo, string>> {
   const errores: Partial<Record<Campo, string>> = {}
@@ -25,6 +25,8 @@ function validar(datos: RegistroDatos): Partial<Record<Campo, string>> {
   if (!datos.email.trim()) errores.email = OBLIGATORIO
   if (!datos.password) errores.password = OBLIGATORIO
   else if (datos.password.length < 8) errores.password = PASSWORD_CORTA
+  // El teléfono solo es obligatorio para los vendedores (CA-6.28).
+  if (datos.rol === 'vendedor' && !datos.telefono.trim()) errores.telefono = OBLIGATORIO
   return errores
 }
 
@@ -42,9 +44,16 @@ export function RegisterPage() {
   const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({})
   const [errorApi, setErrorApi] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const esVendedor = datos.rol === 'vendedor'
 
   function cambiar<K extends keyof RegistroDatos>(campo: K, valor: RegistroDatos[K]) {
     setDatos((actuales) => ({ ...actuales, [campo]: valor }))
+  }
+
+  function elegirRol(rol: RegistroDatos['rol']) {
+    cambiar('rol', rol)
+    // Si el teléfono ya no es obligatorio, su error de "campo obligatorio" deja de aplicar.
+    if (rol === 'comprador') setErrores((actuales) => ({ ...actuales, telefono: undefined }))
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -103,12 +112,14 @@ export function RegisterPage() {
             error={errores.password}
           />
           <TextField
-            label="Teléfono (opcional)"
+            label={esVendedor ? 'Teléfono' : 'Teléfono (opcional)'}
             type="tel"
             name="telefono"
             autoComplete="tel"
+            required={esVendedor}
             value={datos.telefono}
             onChange={(event) => cambiar('telefono', event.target.value)}
+            error={errores.telefono}
           />
 
           <fieldset>
@@ -124,7 +135,7 @@ export function RegisterPage() {
                     name="rol"
                     value={valor}
                     checked={datos.rol === valor}
-                    onChange={() => cambiar('rol', valor)}
+                    onChange={() => elegirRol(valor)}
                     className="size-4 accent-orange-500"
                   />
                   {etiqueta}

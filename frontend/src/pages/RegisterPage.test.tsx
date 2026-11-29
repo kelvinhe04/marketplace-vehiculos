@@ -23,7 +23,8 @@ async function llenar(
   if (campos.nombre) await user.type(screen.getByLabelText('Nombre'), campos.nombre)
   if (campos.email) await user.type(screen.getByLabelText('Email'), campos.email)
   if (campos.password) await user.type(screen.getByLabelText('Contraseña'), campos.password)
-  if (campos.telefono) await user.type(screen.getByLabelText('Teléfono (opcional)'), campos.telefono)
+  // Su etiqueta depende del rol elegido: "Teléfono" (vendedor) o "Teléfono (opcional)" (comprador).
+  if (campos.telefono) await user.type(screen.getByLabelText(/^Teléfono/), campos.telefono)
 }
 
 const crearCuenta = () => screen.getByRole('button', { name: 'Crear cuenta' })
@@ -153,13 +154,13 @@ describe('CA-6.17 registro exitoso', () => {
     const router = renderAt('/registro')
     const user = userEvent.setup()
 
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
     await llenar(user, {
       nombre: 'Ana Castillo',
       email: 'ana@example.com',
       password: 'una-clave-segura',
       telefono: '+507 6000-1111',
     })
-    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
     await user.click(crearCuenta())
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Mis anuncios' })).toBeInTheDocument()
@@ -204,20 +205,21 @@ describe('CA-6.18 errores de la API al registrar', () => {
     const router = renderAt('/registro')
     const user = userEvent.setup()
 
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
     await llenar(user, {
       nombre: 'Ana Castillo',
       email: 'ana@example.com',
       password: 'una-clave-segura',
       telefono: '+507 6000-1111',
     })
-    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
     await user.click(crearCuenta())
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Ya existe una cuenta con ese email.')
     expect(screen.getByLabelText('Nombre')).toHaveValue('Ana Castillo')
     expect(screen.getByLabelText('Email')).toHaveValue('ana@example.com')
     expect(screen.getByLabelText('Contraseña')).toHaveValue('una-clave-segura')
-    expect(screen.getByLabelText('Teléfono (opcional)')).toHaveValue('+507 6000-1111')
+    // Con "Vendedor" elegido, el teléfono se llama "Teléfono".
+    expect(screen.getByLabelText('Teléfono')).toHaveValue('+507 6000-1111')
     expect(screen.getByRole('radio', { name: 'Vendedor' })).toBeChecked()
     // Sigue en el formulario, sin sesión, y puede corregir el email y reintentar.
     expect(router.state.location.pathname).toBe('/registro')

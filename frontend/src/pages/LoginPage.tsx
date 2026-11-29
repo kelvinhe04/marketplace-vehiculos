@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
+import { rutaInterna } from '../auth/rutaInterna'
 import { rutaPorRol } from '../auth/rutaPorRol'
 import { useAuth } from '../auth/useAuth'
 import { Button } from '../components/ui/Button'
@@ -11,8 +12,11 @@ import { TextField } from '../components/ui/TextField'
 const OBLIGATORIO = 'Este campo es obligatorio.'
 
 interface LoginState {
-  /** Página desde la que se llegó, para volver a ella después de iniciar sesión. */
-  from?: string
+  /**
+   * Página desde la que se llegó, para volver a ella después de iniciar sesión. Viaja en el
+   * estado de navegación, nunca en la URL, y no se confía en ella: se valida con `rutaInterna`.
+   */
+  from?: unknown
   /** Aviso que se muestra arriba del formulario (por ejemplo, sesión expirada). */
   aviso?: string
 }
@@ -42,7 +46,8 @@ export function LoginPage() {
     setEnviando(true)
     try {
       const usuario = await login(email, password)
-      navigate(state?.from ?? rutaPorRol(usuario.rol), { replace: true })
+      // `from` viene del estado de navegación; solo se acepta si es una ruta interna (CA-6.19).
+      navigate(rutaInterna(state?.from) ?? rutaPorRol(usuario.rol), { replace: true })
     } catch (error) {
       setErrorApi(
         error instanceof ApiError ? error.detail : 'No se pudo iniciar sesión. Intenta de nuevo.',
