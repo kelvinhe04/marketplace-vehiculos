@@ -59,10 +59,10 @@ El humano es el director del proyecto. La sesión principal de Claude Code es el
 
 | Agente | Rol | Modelo |
 |---|---|---|
-| `analista` | Specs, README y CHANGELOG | Opus |
+| `analista` | Specs, README y CHANGELOG | Sonnet |
 | `backend-dev` | API FastAPI, modelos y migraciones | Sonnet |
 | `frontend-dev` | Pantallas React | Sonnet |
-| `qa-tester` | Pruebas unitarias, de integración y E2E; recorre la app con Playwright MCP | Sonnet |
-| `revisor` | Code review y seguridad de cada PR | Opus |
+| `qa-tester` | Pruebas unitarias, de integración y E2E; recorre la app con Playwright MCP | Haiku |
+| `revisor` | Code review y seguridad de cada PR | Sonnet |
 
 Flujo de cada issue: `analista` (spec) → `backend-dev` / `frontend-dev` (implementación) → `qa-tester` (pruebas) → PR → `revisor` (comentario en el PR) → el director revisa y hace el merge. Después se agrega una fila a `specs/ai-log.md` y una entrada a `CHANGELOG.md`.

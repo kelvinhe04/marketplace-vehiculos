@@ -9,24 +9,24 @@ El proyecto se construye con un equipo de agentes de IA (multiagente) dirigido p
 ```
 Director (humano)
  └── Orquestador: Claude Code                         [Opus 5.5]
-      ├── analista      → specs, README, CHANGELOG     [Opus 5.5]
+      ├── analista      → specs, README, CHANGELOG     [Sonnet 5.5]
       ├── backend-dev   → API FastAPI                  [Sonnet 5.5]
       ├── frontend-dev  → pantallas React              [Sonnet 5.5]
-      ├── qa-tester     → pruebas (Playwright MCP)     [Sonnet 5.5]
-      └── revisor       → code review y seguridad      [Opus 5.5]
+      ├── qa-tester     → pruebas (Playwright MCP)     [Haiku 5.5]
+      └── revisor       → code review y seguridad      [Sonnet 5.5]
 ```
 
 ## Roles
 
 | Agente | Archivo | Fases | Herramientas | Modelo |
 |---|---|---|---|---|
-| `analista` | `.claude/agents/analista.md` | Requerimientos, backlog, arquitectura, documentación | Leer y escribir archivos, sin terminal | Opus 5.5 |
+| `analista` | `.claude/agents/analista.md` | Requerimientos, backlog, arquitectura, documentación | Leer y escribir archivos, sin terminal | Sonnet 5.5 |
 | `backend-dev` | `.claude/agents/backend-dev.md` | Desarrollo (backend) | Todas | Sonnet 5.5 |
 | `frontend-dev` | `.claude/agents/frontend-dev.md` | UX/UI, desarrollo (frontend) | Todas | Sonnet 5.5 |
-| `qa-tester` | `.claude/agents/qa-tester.md` | Testing | Todas + Playwright MCP | Sonnet 5.5 |
-| `revisor` | `.claude/agents/revisor.md` | Code review y seguridad | Leer archivos y terminal, sin editar | Opus 5.5 |
+| `qa-tester` | `.claude/agents/qa-tester.md` | Testing | Todas + Playwright MCP | Haiku 5.5 |
+| `revisor` | `.claude/agents/revisor.md` | Code review y seguridad | Leer archivos y terminal, sin editar | Sonnet 5.5 |
 
-**Por qué esos modelos:** Opus para las tareas que más razonamiento piden y menos texto generan (specs y revisión); Sonnet, más rápido y a la mitad del costo por token, para los agentes que escriben más código. El `revisor` (Opus) revisa código escrito por otro modelo (Sonnet), lo que da una segunda opinión independiente.
+**Por qué esos modelos:** al inicio `analista` y `revisor` usaban Opus. El 29/11 el director los bajó a Sonnet y al `qa-tester` a Haiku para reducir el gasto de tokens: Sonnet cuesta la mitad por token que Opus y Haiku es el más barato, suficiente para escribir y correr pruebas.
 
 ## Cómo se comunican
 
