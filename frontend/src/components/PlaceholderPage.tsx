@@ -1,0 +1,15 @@
+import { EmptyState } from './ui/EmptyState'
+
+/** Marcador de una pantalla que todavía no se construye. Se reemplaza al implementar su issue. */
+export function PlaceholderPage({ title }: { title: string }) {
+  return (
+    <section>
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900">{title}</h1>
+      <EmptyState
+        className="mt-6"
+        title="Próximamente"
+        description="Esta pantalla todavía se está construyendo."
+      />
+    </section>
+  )
+}
