@@ -1,4 +1,6 @@
-import type { RouteObject } from 'react-router'
+import { Outlet, type RouteObject } from 'react-router'
+import { AuthProvider } from './auth/AuthProvider'
+import { ProtectedRoute } from './auth/ProtectedRoute'
 import { Layout } from './components/Layout'
 import { AdminPage } from './pages/AdminPage'
 import { CatalogPage } from './pages/CatalogPage'
@@ -15,23 +17,63 @@ import { SellerProfilePage } from './pages/SellerProfilePage'
 /**
  * Rutas de la aplicación. Se definen aparte de `main.tsx` para poder probarlas
  * con `createMemoryRouter(routes, { initialEntries: [...] })`.
+ *
+ * La sesión (`AuthProvider`) vive en la ruta raíz, dentro del router, porque
+ * navega a `/login` cuando el token expira.
  */
 export const routes: RouteObject[] = [
   {
-    path: '/',
-    element: <Layout />,
+    element: (
+      <AuthProvider>
+        <Outlet />
+      </AuthProvider>
+    ),
     children: [
-      { index: true, element: <CatalogPage /> },
-      { path: 'anuncios/:id', element: <ListingDetailPage /> },
-      { path: 'anuncios/:id/editar', element: <EditListingPage /> },
-      { path: 'comparar', element: <ComparePage /> },
-      { path: 'login', element: <LoginPage /> },
-      { path: 'registro', element: <RegisterPage /> },
-      { path: 'vendedores/:id', element: <SellerProfilePage /> },
-      { path: 'mis-anuncios', element: <MyListingsPage /> },
-      { path: 'publicar', element: <PublishPage /> },
-      { path: 'admin', element: <AdminPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        path: '/',
+        element: <Layout />,
+        children: [
+          { index: true, element: <CatalogPage /> },
+          { path: 'anuncios/:id', element: <ListingDetailPage /> },
+          {
+            path: 'anuncios/:id/editar',
+            element: (
+              <ProtectedRoute rol="vendedor">
+                <EditListingPage />
+              </ProtectedRoute>
+            ),
+          },
+          { path: 'comparar', element: <ComparePage /> },
+          { path: 'login', element: <LoginPage /> },
+          { path: 'registro', element: <RegisterPage /> },
+          { path: 'vendedores/:id', element: <SellerProfilePage /> },
+          {
+            path: 'mis-anuncios',
+            element: (
+              <ProtectedRoute rol="vendedor">
+                <MyListingsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: 'publicar',
+            element: (
+              <ProtectedRoute rol="vendedor">
+                <PublishPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: 'admin',
+            element: (
+              <ProtectedRoute rol="admin">
+                <AdminPage />
+              </ProtectedRoute>
+            ),
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ]

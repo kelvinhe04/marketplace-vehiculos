@@ -47,7 +47,7 @@ npm run lint && npm test                  # lint y pruebas
    ```
 
    Los commits sin el trailer `Agente:` son del humano: **nunca hagas un commit sin ese trailer**.
-4. **Nunca hagas merge de un Pull Request.** El merge lo hace siempre el humano (director del proyecto).
+4. **El merge de los Pull Requests lo hace el orquestador**, por decisión del director (29/11), después de que el CI esté en verde. Los demás agentes nunca hacen merge.
 5. **Nunca escribas claves, contraseñas ni tokens en el código.** Van en `.env` (que no se sube). Toda variable nueva se documenta en `.env.example` sin valor real.
 6. **Toda funcionalidad lleva pruebas.** Antes de terminar, corre el lint y las pruebas de la parte que tocaste y reporta el resultado.
 7. Los textos de la interfaz y los mensajes de error de la API van **en español**.

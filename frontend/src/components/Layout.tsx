@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
+import { useAuth } from '../auth/useAuth'
 import { cx } from '../lib/cx'
 import { buttonClasses } from './ui/buttonStyles'
 
@@ -14,7 +15,13 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
   )
 }
 
+const navLinkButtonClass = cx(
+  linkBase,
+  'w-full text-left text-slate-300 hover:bg-white/10 hover:text-white',
+)
+
 export function Layout() {
+  const { usuario, cargando, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
@@ -83,19 +90,66 @@ export function Layout() {
                   Comparar
                 </NavLink>
               </li>
-              <li>
-                <Link
-                  to="/publicar"
-                  className={buttonClasses({ variant: 'primary', className: 'w-full md:w-auto' })}
-                >
-                  Publicar
-                </Link>
-              </li>
-              <li>
-                <NavLink to="/login" className={navLinkClass}>
-                  Iniciar sesión
-                </NavLink>
-              </li>
+              {usuario?.rol === 'vendedor' && (
+                <>
+                  <li>
+                    <NavLink to="/mis-anuncios" className={navLinkClass}>
+                      Mis anuncios
+                    </NavLink>
+                  </li>
+                  <li>
+                    <Link
+                      to="/publicar"
+                      className={buttonClasses({
+                        variant: 'primary',
+                        className: 'w-full md:w-auto',
+                      })}
+                    >
+                      Publicar
+                    </Link>
+                  </li>
+                </>
+              )}
+              {usuario?.rol === 'admin' && (
+                <li>
+                  <NavLink to="/admin" className={navLinkClass}>
+                    Panel admin
+                  </NavLink>
+                </li>
+              )}
+              {/* Mientras se comprueba el token guardado no se sabe si hay sesión. */}
+              {!cargando &&
+                (usuario ? (
+                  <>
+                    <li className="px-3 py-1 text-sm font-medium text-slate-200 md:max-w-[12rem] md:truncate">
+                      {usuario.nombre}
+                    </li>
+                    <li>
+                      <button type="button" onClick={logout} className={navLinkButtonClass}>
+                        Cerrar sesión
+                      </button>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      <NavLink to="/login" className={navLinkClass}>
+                        Iniciar sesión
+                      </NavLink>
+                    </li>
+                    <li>
+                      <Link
+                        to="/registro"
+                        className={buttonClasses({
+                          variant: 'primary',
+                          className: 'w-full md:w-auto',
+                        })}
+                      >
+                        Registrarse
+                      </Link>
+                    </li>
+                  </>
+                ))}
             </ul>
           </nav>
         </div>

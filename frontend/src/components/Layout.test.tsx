@@ -1,0 +1,154 @@
+/** Pruebas del encabezado con y sin sesión — criterios CA-6.21 y CA-6.22. */
+import { act, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import type { Rol } from '../api/types'
+import {
+  TOKEN,
+  conSesion,
+  enviarLogin,
+  instalarApiSimulada,
+  json,
+  llamadasA,
+  menuPrincipal,
+  renderAt,
+  simularApi,
+  usuario,
+} from '../test/apiSimulada'
+
+instalarApiSimulada()
+
+/** Abre la app con un token guardado y espera a que el encabezado muestre al usuario. */
+async function conSesionIniciada(rol: Rol, path = '/', nombre = 'Ana Castillo') {
+  localStorage.setItem(TOKEN, 'tok-3')
+  simularApi({ 'GET /auth/me': () => json(usuario(rol, nombre)) })
+  const router = renderAt(path)
+  await within(menuPrincipal()).findByText(nombre)
+  return router
+}
+
+describe('CA-6.21 enlaces del encabezado según la sesión', () => {
+  it('CA-6.21 sin sesión muestra "Iniciar sesión" y "Registrarse", y no el nombre ni "Cerrar sesión"', () => {
+    renderAt('/')
+
+    const menu = menuPrincipal()
+    expect(within(menu).getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login')
+    expect(within(menu).getByRole('link', { name: 'Registrarse' })).toHaveAttribute('href', '/registro')
+    expect(within(menu).queryByRole('button', { name: 'Cerrar sesión' })).not.toBeInTheDocument()
+    for (const nombre of ['Mis anuncios', 'Publicar', 'Panel admin']) {
+      expect(within(menu).queryByRole('link', { name: nombre })).not.toBeInTheDocument()
+    }
+    expect(llamadasA('GET', '/auth/me')).toHaveLength(0)
+  })
+
+  it.each([
+    ['comprador', [], ['Mis anuncios', 'Publicar', 'Panel admin']],
+    ['vendedor', ['Mis anuncios', 'Publicar'], ['Panel admin']],
+    ['admin', ['Panel admin'], ['Mis anuncios', 'Publicar']],
+  ] as const)(
+    'CA-6.21 un %s con sesión ve su nombre, "Cerrar sesión" y los enlaces de su rol',
+    async (rol, visibles, ocultos) => {
+      await conSesionIniciada(rol, '/', 'Luis Pérez')
+
+      const menu = menuPrincipal()
+      expect(within(menu).getByText('Luis Pérez')).toBeInTheDocument()
+      expect(within(menu).getByRole('button', { name: 'Cerrar sesión' })).toBeInTheDocument()
+      expect(within(menu).queryByRole('link', { name: 'Iniciar sesión' })).not.toBeInTheDocument()
+      expect(within(menu).queryByRole('link', { name: 'Registrarse' })).not.toBeInTheDocument()
+      for (const nombre of visibles) {
+        expect(within(menu).getByRole('link', { name: nombre })).toBeInTheDocument()
+      }
+      for (const nombre of ocultos) {
+        expect(within(menu).queryByRole('link', { name: nombre })).not.toBeInTheDocument()
+      }
+    },
+  )
+
+  it('CA-6.21 los enlaces del vendedor llevan a /mis-anuncios y /publicar', async () => {
+    await conSesionIniciada('vendedor')
+
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Mis anuncios' })).toHaveAttribute(
+      'href',
+      '/mis-anuncios',
+    )
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Publicar' })).toHaveAttribute(
+      'href',
+      '/publicar',
+    )
+  })
+
+  it('CA-6.21 el enlace "Panel admin" del administrador lleva a /admin', async () => {
+    await conSesionIniciada('admin')
+
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Panel admin' })).toHaveAttribute(
+      'href',
+      '/admin',
+    )
+  })
+
+  it('CA-6.21 el encabezado cambia al iniciar sesión sin recargar la página', async () => {
+    simularApi({ 'POST /auth/login': conSesion('vendedor', 'tok-9', 'Ana Castillo') })
+    renderAt('/login')
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Registrarse' })).toBeInTheDocument()
+
+    await enviarLogin(userEvent.setup())
+
+    await waitFor(() =>
+      expect(within(menuPrincipal()).getByText('Ana Castillo')).toBeInTheDocument(),
+    )
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Mis anuncios' })).toBeInTheDocument()
+    expect(within(menuPrincipal()).queryByRole('link', { name: 'Registrarse' })).not.toBeInTheDocument()
+  })
+})
+
+describe('CA-6.22 cerrar sesión', () => {
+  it('CA-6.22 borra el token, el encabezado vuelve a "Iniciar sesión" y navega a /', async () => {
+    const router = await conSesionIniciada('comprador', '/comparar')
+    expect(localStorage.getItem(TOKEN)).toBe('tok-3')
+    const user = userEvent.setup()
+
+    await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+
+    expect(await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(localStorage.getItem(TOKEN)).toBeNull()
+    expect(router.state.location.pathname).toBe('/')
+    expect(screen.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeInTheDocument()
+    expect(within(menuPrincipal()).queryByText('Ana Castillo')).not.toBeInTheDocument()
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Registrarse' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['vendedor', '/mis-anuncios'],
+    ['vendedor', '/publicar'],
+    ['admin', '/admin'],
+  ] as const)(
+    'CA-6.22 un %s que cierra sesión en %s va a / y no es enviado a /login',
+    async (rol, pagina) => {
+      const router = await conSesionIniciada(rol, pagina)
+      const user = userEvent.setup()
+
+      await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+
+      expect(await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
+      expect(router.state.location.pathname).toBe('/')
+      expect(localStorage.getItem(TOKEN)).toBeNull()
+      expect(screen.queryByText('Tu sesión expiró. Inicia sesión de nuevo.')).not.toBeInTheDocument()
+    },
+  )
+
+  it('CA-6.22 después de cerrar sesión, una página protegida lleva a /login', async () => {
+    const router = await conSesionIniciada('vendedor')
+    const user = userEvent.setup()
+    await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+    await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })
+
+    await user.click(within(menuPrincipal()).getByRole('link', { name: 'Iniciar sesión' }))
+    expect(router.state.location.pathname).toBe('/login')
+    await act(async () => {
+      await router.navigate('/mis-anuncios')
+    })
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+  })
+})

@@ -11,7 +11,7 @@ export const API_URL = (
 ).replace(/\/+$/, '')
 
 /** Clave de `localStorage` donde se guarda el token JWT. */
-export const TOKEN_KEY = 'token'
+export const TOKEN_KEY = 'marketplace.token'
 
 /** Error de la API: `status` HTTP y `detail` en texto legible. */
 export class ApiError extends Error {
@@ -32,6 +32,24 @@ export interface RequestOptions {
   /** Parámetros de la URL (`?clave=valor`); se omiten los vacíos. */
   params?: Record<string, QueryValue>
   signal?: AbortSignal
+  /** No envía el token guardado (login y registro son peticiones anónimas). */
+  anonymous?: boolean
+}
+
+type UnauthorizedListener = (token: string) => void
+
+const unauthorizedListeners = new Set<UnauthorizedListener>()
+
+/**
+ * Avisa cuando una petición que **llevaba token** recibe 401 (sesión vencida o
+ * inválida). El oyente recibe el token que se envió, para distinguirlo de una
+ * sesión más nueva. Devuelve la función que cancela la suscripción.
+ */
+export function onUnauthorized(listener: UnauthorizedListener): () => void {
+  unauthorizedListeners.add(listener)
+  return () => {
+    unauthorizedListeners.delete(listener)
+  }
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -76,7 +94,7 @@ async function request<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
-  const token = localStorage.getItem(TOKEN_KEY)
+  const token = options.anonymous ? null : localStorage.getItem(TOKEN_KEY)
   if (token) headers.Authorization = `Bearer ${token}`
 
   let payload: BodyInit | undefined
@@ -102,6 +120,9 @@ async function request<T>(
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      for (const listener of [...unauthorizedListeners]) listener(token)
+    }
     let parsed: unknown
     try {
       parsed = await response.json()

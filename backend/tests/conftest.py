@@ -2,7 +2,7 @@ import os
 
 # Debe ir antes de importar la app: las pruebas nunca usan un LLM real ni un secreto real.
 os.environ["LLM_PROVIDER"] = "fake"
-os.environ["JWT_SECRET"] = "secreto-solo-para-pruebas"
+os.environ["JWT_SECRET"] = "secreto-solo-para-pruebas-de-la-api-marketplace"
 
 from collections.abc import Iterator  # noqa: E402
 
@@ -12,15 +12,16 @@ from sqlalchemy import create_engine, text  # noqa: E402
 from sqlalchemy.engine import Engine, make_url  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
-from app import models  # noqa: E402, F401  (registra los modelos en Base.metadata)
 from app.config import get_settings  # noqa: E402
 
 TEST_DATABASE_URL = get_settings().test_database_url
 
 # Las pruebas crean y borran tablas: nunca deben apuntar a la base de desarrollo.
+# Se fija antes de importar los modelos, porque importan app.db y este crea el engine.
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 get_settings.cache_clear()
 
+from app import models  # noqa: E402, F401  (registra los modelos en Base.metadata)
 from app.db import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 

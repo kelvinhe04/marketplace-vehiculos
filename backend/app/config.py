@@ -1,13 +1,9 @@
-import logging
-import secrets
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-logger = logging.getLogger(__name__)
 
 # El .env vive en la raíz del repositorio (un nivel arriba de backend/).
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
@@ -16,7 +12,17 @@ ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 class Settings(BaseSettings):
     """Configuración de la app. Se lee de variables de entorno y del .env de la raíz."""
 
-    model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding="utf-8", extra="ignore")
+    # env_ignore_empty: una variable vacía (`NOMBRE=`) se trata como ausente y toma su valor
+    # por defecto; si es obligatoria, falla igual que si faltara (RN-92).
+    # hide_input_in_errors: si la validación falla, el error no imprime las demás variables
+    # (podrían ser claves de API).
+    model_config = SettingsConfigDict(
+        env_file=ENV_FILE,
+        env_file_encoding="utf-8",
+        env_ignore_empty=True,
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
 
     # Base de datos
     database_url: str = "postgresql+psycopg://marketplace:marketplace@localhost:5434/marketplace"
@@ -45,12 +51,11 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
 
     @model_validator(mode="after")
-    def generar_jwt_secret_si_falta(self) -> Self:
-        if not self.jwt_secret:
-            self.jwt_secret = secrets.token_urlsafe(48)
-            logger.warning(
-                "JWT_SECRET está vacío: se generó una clave aleatoria para esta ejecución. "
-                "Los tokens dejarán de servir al reiniciar el servidor."
+    def exigir_jwt_secret(self) -> Self:
+        if not self.jwt_secret.strip():
+            raise ValueError(
+                "JWT_SECRET es obligatorio: defínelo en el archivo .env o en las variables "
+                "de entorno."
             )
         return self
 

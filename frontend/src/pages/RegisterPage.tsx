@@ -1,5 +1,162 @@
-import { PlaceholderPage } from '../components/PlaceholderPage'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { ApiError } from '../api/client'
+import type { RegistroDatos } from '../auth/AuthContext'
+import { rutaPorRol } from '../auth/rutaPorRol'
+import { useAuth } from '../auth/useAuth'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { ErrorMessage } from '../components/ui/ErrorMessage'
+import { TextField } from '../components/ui/TextField'
+
+const OBLIGATORIO = 'Este campo es obligatorio.'
+const PASSWORD_CORTA = 'La contraseña debe tener al menos 8 caracteres.'
+
+const ROLES: Array<{ valor: RegistroDatos['rol']; etiqueta: string }> = [
+  { valor: 'comprador', etiqueta: 'Comprador' },
+  { valor: 'vendedor', etiqueta: 'Vendedor' },
+]
+
+type Campo = 'nombre' | 'email' | 'password' | 'telefono'
+
+function validar(datos: RegistroDatos): Partial<Record<Campo, string>> {
+  const errores: Partial<Record<Campo, string>> = {}
+  if (!datos.nombre.trim()) errores.nombre = OBLIGATORIO
+  if (!datos.email.trim()) errores.email = OBLIGATORIO
+  if (!datos.password) errores.password = OBLIGATORIO
+  else if (datos.password.length < 8) errores.password = PASSWORD_CORTA
+  // El teléfono solo es obligatorio para los vendedores (CA-6.28).
+  if (datos.rol === 'vendedor' && !datos.telefono.trim()) errores.telefono = OBLIGATORIO
+  return errores
+}
 
 export function RegisterPage() {
-  return <PlaceholderPage title="Crear cuenta" />
+  const { registro } = useAuth()
+  const navigate = useNavigate()
+
+  const [datos, setDatos] = useState<RegistroDatos>({
+    nombre: '',
+    email: '',
+    password: '',
+    telefono: '',
+    rol: 'comprador',
+  })
+  const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({})
+  const [errorApi, setErrorApi] = useState<string | null>(null)
+  const [enviando, setEnviando] = useState(false)
+  const esVendedor = datos.rol === 'vendedor'
+
+  function cambiar<K extends keyof RegistroDatos>(campo: K, valor: RegistroDatos[K]) {
+    setDatos((actuales) => ({ ...actuales, [campo]: valor }))
+  }
+
+  function elegirRol(rol: RegistroDatos['rol']) {
+    cambiar('rol', rol)
+    // Si el teléfono ya no es obligatorio, su error de "campo obligatorio" deja de aplicar.
+    if (rol === 'comprador') setErrores((actuales) => ({ ...actuales, telefono: undefined }))
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const nuevos = validar(datos)
+    setErrores(nuevos)
+    if (Object.keys(nuevos).length > 0) return
+
+    setErrorApi(null)
+    setEnviando(true)
+    try {
+      const usuario = await registro(datos)
+      navigate(rutaPorRol(usuario.rol), { replace: true })
+    } catch (error) {
+      // Los datos escritos se conservan: solo se muestra el error de la API.
+      setErrorApi(
+        error instanceof ApiError ? error.detail : 'No se pudo crear la cuenta. Intenta de nuevo.',
+      )
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-md">
+      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Crear cuenta</h1>
+
+      <Card className="mt-6">
+        <form noValidate onSubmit={handleSubmit} className="space-y-4">
+          <TextField
+            label="Nombre"
+            name="nombre"
+            autoComplete="name"
+            required
+            value={datos.nombre}
+            onChange={(event) => cambiar('nombre', event.target.value)}
+            error={errores.nombre}
+          />
+          <TextField
+            label="Email"
+            type="email"
+            name="email"
+            autoComplete="email"
+            required
+            value={datos.email}
+            onChange={(event) => cambiar('email', event.target.value)}
+            error={errores.email}
+          />
+          <TextField
+            label="Contraseña"
+            type="password"
+            name="password"
+            autoComplete="new-password"
+            required
+            value={datos.password}
+            onChange={(event) => cambiar('password', event.target.value)}
+            error={errores.password}
+          />
+          <TextField
+            label={esVendedor ? 'Teléfono' : 'Teléfono (opcional)'}
+            type="tel"
+            name="telefono"
+            autoComplete="tel"
+            required={esVendedor}
+            value={datos.telefono}
+            onChange={(event) => cambiar('telefono', event.target.value)}
+            error={errores.telefono}
+          />
+
+          <fieldset>
+            <legend className="text-sm font-medium text-slate-700">Tipo de cuenta</legend>
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              {ROLES.map(({ valor, etiqueta }) => (
+                <label
+                  key={valor}
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 has-checked:border-orange-500 has-checked:bg-orange-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-orange-500"
+                >
+                  <input
+                    type="radio"
+                    name="rol"
+                    value={valor}
+                    checked={datos.rol === valor}
+                    onChange={() => elegirRol(valor)}
+                    className="size-4 accent-orange-500"
+                  />
+                  {etiqueta}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {errorApi && <ErrorMessage message={errorApi} />}
+          <Button type="submit" className="w-full" disabled={enviando} aria-busy={enviando}>
+            Crear cuenta
+          </Button>
+        </form>
+      </Card>
+
+      <p className="mt-6 text-center text-sm text-slate-600">
+        ¿Ya tienes cuenta?{' '}
+        <Link to="/login" className="font-semibold text-slate-900 underline">
+          Inicia sesión
+        </Link>
+      </p>
+    </section>
+  )
 }

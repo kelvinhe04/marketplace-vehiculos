@@ -45,11 +45,13 @@ frontend/
 │   ├── routes.tsx            # Todas las rutas (se prueban con createMemoryRouter)
 │   ├── index.css             # Tailwind y estilos base
 │   ├── api/
-│   │   └── client.ts         # Cliente HTTP: get, post, put, patch, del, upload, ApiError
+│   │   ├── client.ts         # Cliente HTTP: get, post, put, patch, del, upload, ApiError, onUnauthorized
+│   │   └── types.ts          # Tipos de las respuestas de la API (Usuario, AuthRespuesta…)
+│   ├── auth/                 # Sesión: AuthProvider, useAuth y ProtectedRoute (rutas por rol)
 │   ├── components/
 │   │   ├── Layout.tsx        # Encabezado, navegación, pie de página
 │   │   ├── PlaceholderPage.tsx
-│   │   └── ui/               # Button, Card, Spinner, EmptyState, ErrorMessage
+│   │   └── ui/               # Button, Card, Spinner, EmptyState, ErrorMessage, TextField
 │   ├── pages/                # Una pantalla por archivo
 │   ├── lib/                  # Utilidades pequeñas (cx)
 │   └── test/setup.ts         # Configuración de las pruebas (jest-dom)
@@ -74,7 +76,9 @@ Las pruebas viven junto al código que prueban (`*.test.ts` y `*.test.tsx`).
 | `/admin` | Panel de administración |
 | cualquier otra | Página 404 |
 
-Por ahora las pantallas son marcadores que dicen «Próximamente»; cada issue de pantalla reemplaza su archivo en `src/pages/`.
+`/publicar`, `/anuncios/:id/editar` y `/mis-anuncios` son solo para vendedores y `/admin` para administradores (`<ProtectedRoute rol="…">` en `src/routes.tsx`): sin sesión llevan a `/login` y, tras iniciar sesión, vuelven a la página pedida; con otro rol muestran «No tienes permiso para ver esta página.».
+
+`/login` y `/registro` ya están construidas. Las demás pantallas son marcadores que dicen «Próximamente»; cada issue de pantalla reemplaza su archivo en `src/pages/`.
 
 ## Cliente HTTP
 
@@ -88,10 +92,23 @@ await post('/auth/login', { email, password })
 await upload('/anuncios/1/fotos', formData)   // FormData: no fija Content-Type
 ```
 
-- Agrega `Authorization: Bearer <token>` si hay un token en `localStorage` (clave `token`).
+- Agrega `Authorization: Bearer <token>` si hay un token en `localStorage` (clave `marketplace.token`; `{ anonymous: true }` lo omite).
+- `onUnauthorized(oyente)` avisa cuando una petición **con token** recibe 401; `AuthProvider` lo usa para cerrar la sesión e ir a `/login`.
 - Las respuestas 204 devuelven `undefined`.
 - Si la respuesta no es OK lanza `ApiError` con `status` y `detail` (texto en español del backend; en errores de validación de FastAPI se usa el `msg` del primer error). Si no hay conexión, `status` es `0`.
 
 ## Diseño
 
 Encabezado oscuro (`slate-900`), fondo claro (`slate-50`), tarjetas blancas con borde redondeado y sombra suave, y un solo color de acento, naranja, para las acciones principales. Usa los componentes de `src/components/ui/` en las pantallas nuevas.
+
+## Sesión
+
+`AuthProvider` (en la ruta raíz de `src/routes.tsx`) guarda el usuario actual; las pantallas lo leen con `useAuth()`:
+
+```ts
+const { usuario, cargando, login, registro, logout } = useAuth()
+```
+
+- Al cargar la página, si hay token llama a `GET /auth/me` (`cargando` es `true` mientras tanto).
+- Si una petición con token recibe 401, borra el token y navega a `/login` con el aviso «Tu sesión expiró. Inicia sesión de nuevo.».
+- `logout()` borra el token y navega a `/`.
