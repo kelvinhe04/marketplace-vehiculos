@@ -28,7 +28,7 @@ from app.main import app  # noqa: E402
 
 @pytest.fixture(scope="session", autouse=True)
 def engine() -> Iterator[Engine]:
-    """Crea la extensión vector y las tablas al inicio de la sesión y las borra al final."""
+    """Crea las extensiones (vector, unaccent) y las tablas al inicio; las borra al final."""
     database = make_url(TEST_DATABASE_URL).database or ""
     if not database.endswith("_test"):
         raise RuntimeError(
@@ -39,6 +39,7 @@ def engine() -> Iterator[Engine]:
     engine = create_engine(TEST_DATABASE_URL, pool_pre_ping=True)
     with engine.begin() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS unaccent"))
     Base.metadata.create_all(engine)
     yield engine
     Base.metadata.drop_all(engine)
