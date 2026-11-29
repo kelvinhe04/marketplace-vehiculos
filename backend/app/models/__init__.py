@@ -1,2 +1,4 @@
-# Importa aquí cada modelo (por ejemplo, `from app.models.usuario import Usuario`)
-# para que Alembic los registre en Base.metadata.
+# Importa aquí cada modelo para que Alembic los registre en Base.metadata.
+from app.models.usuario import Usuario
+
+__all__ = ["Usuario"]

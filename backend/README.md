@@ -6,7 +6,7 @@ API REST con FastAPI, SQLAlchemy 2 y PostgreSQL 17 + pgvector. Todas las rutas l
 
 - Python 3.11 y [uv](https://docs.astral.sh/uv/)
 - Docker (para la base de datos de desarrollo)
-- Un archivo `.env` en la **raíz del repositorio** (cópialo de `.env.example`)
+- Un archivo `.env` en la **raíz del repositorio** (cópialo de `.env.example`). `JWT_SECRET` es obligatorio: si está vacío, la app y las migraciones no arrancan
 
 ## Instalar
 
@@ -59,9 +59,9 @@ backend/
 │   ├── db.py            # Engine, SessionLocal, Base y get_db()
 │   ├── models/          # Modelos SQLAlchemy
 │   ├── schemas/         # Esquemas Pydantic
-│   ├── routers/         # Endpoints (health.py)
+│   ├── routers/         # Endpoints (health.py, auth.py)
 │   ├── services/        # Lógica de negocio
-│   └── core/            # Seguridad y utilidades compartidas
+│   └── core/            # security.py (Argon2 y JWT), deps.py (usuario actual y roles), errors.py (422 en español)
 ├── alembic/             # Migraciones (versions/)
 ├── alembic.ini
 ├── tests/               # conftest.py y pruebas con pytest
