@@ -79,7 +79,6 @@ describe('rutas', () => {
   })
 
   it.each([
-    ['/anuncios/7', 'Detalle del anuncio'],
     ['/comparar', 'Comparar vehículos'],
     ['/login', 'Iniciar sesión'],
     ['/registro', 'Crear cuenta'],

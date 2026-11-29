@@ -60,11 +60,18 @@ describe('CA-6.23 visitante en una página protegida', () => {
     expect(llamadasA('GET', '/auth/me')).toHaveLength(0)
   })
 
+  it('CA-6.23 el detalle de un anuncio no pide iniciar sesión', async () => {
+    simularApi({ 'GET /anuncios/7': () => json({ detail: 'Anuncio no encontrado.' }, 404) })
+    const router = renderAt('/anuncios/7')
+
+    expect(await screen.findByText('Anuncio no encontrado')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/anuncios/7')
+  })
+
   it('CA-6.23 las páginas públicas no piden iniciar sesión', () => {
     for (const [pagina, titulo] of [
       ['/', 'Encuentra tu próximo vehículo'],
       ['/comparar', 'Comparar vehículos'],
-      ['/anuncios/7', 'Detalle del anuncio'],
       ['/vendedores/3', 'Perfil del vendedor'],
     ] as const) {
       const router = renderAt(pagina)
