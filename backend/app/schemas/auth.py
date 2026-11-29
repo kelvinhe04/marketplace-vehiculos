@@ -1,6 +1,6 @@
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, BeforeValidator, EmailStr, StringConstraints
+from pydantic import BaseModel, BeforeValidator, EmailStr, StringConstraints, model_validator
 from pydantic_core import PydanticCustomError
 
 from app.schemas.usuario import UsuarioRespuesta
@@ -47,6 +47,17 @@ class RegistroEntrada(BaseModel):
     telefono: Telefono = None
     # `admin` no se puede elegir al registrarse (RN-2): cae en "valor no permitido".
     rol: Literal["comprador", "vendedor"]
+
+    @model_validator(mode="after")
+    def exigir_telefono_a_vendedores(self) -> Self:
+        """El teléfono es obligatorio para vendedores (RN-5).
+
+        Es una validación de modelo: corre solo cuando cada campo ya pasó su propia validación,
+        así que si otro campo es inválido se responde el error de ese campo.
+        """
+        if self.rol == "vendedor" and self.telefono is None:
+            raise ValueError("telefono: es obligatorio para vendedores")
+        return self
 
 
 class LoginEntrada(BaseModel):

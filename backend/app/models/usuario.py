@@ -15,6 +15,10 @@ class Usuario(Base):
         UniqueConstraint("email", name="uq_usuarios_email"),
         CheckConstraint("email = lower(email)", name="ck_usuarios_email_minusculas"),
         CheckConstraint("rol IN ('comprador', 'vendedor', 'admin')", name="ck_usuarios_rol"),
+        # El teléfono es obligatorio para los vendedores (RN-5).
+        CheckConstraint(
+            "rol <> 'vendedor' OR telefono IS NOT NULL", name="ck_usuarios_telefono_vendedor"
+        ),
     )
 
     id: Mapped[int] = mapped_column(Identity(), primary_key=True)

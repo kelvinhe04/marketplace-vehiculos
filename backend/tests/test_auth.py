@@ -679,8 +679,13 @@ def test_ca_6_14_el_error_de_settings_no_filtra_otros_secretos(monkeypatch: pyte
 def test_ca_6_14_la_aplicacion_no_arranca_sin_jwt_secret():
     """Importar la app en un proceso nuevo sin JWT_SECRET falla nombrando la variable."""
     entorno = {"JWT_SECRET": "", "LLM_PROVIDER": "fake"}
+    # Una variable vacía cuenta como ausente (RN-92): sin esto el proceso leería el JWT_SECRET
+    # del .env real del repositorio. Se desactiva el .env para que solo cuente el entorno.
+    codigo = (
+        "from app.config import Settings; Settings.model_config['env_file'] = None; import app.main"
+    )
     resultado = subprocess.run(
-        [sys.executable, "-c", "import app.main"],
+        [sys.executable, "-c", codigo],
         cwd=BACKEND,
         env={**os.environ, **entorno},
         capture_output=True,

@@ -12,11 +12,14 @@ ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 class Settings(BaseSettings):
     """Configuración de la app. Se lee de variables de entorno y del .env de la raíz."""
 
+    # env_ignore_empty: una variable vacía (`NOMBRE=`) se trata como ausente y toma su valor
+    # por defecto; si es obligatoria, falla igual que si faltara (RN-92).
     # hide_input_in_errors: si la validación falla, el error no imprime las demás variables
     # (podrían ser claves de API).
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
+        env_ignore_empty=True,
         extra="ignore",
         hide_input_in_errors=True,
     )
