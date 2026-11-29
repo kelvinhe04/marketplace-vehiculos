@@ -1,10 +1,12 @@
 from fastapi import APIRouter, FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.core.errors import manejar_error_de_validacion
-from app.routers import auth, health
+from app.routers import anuncios, auth, health
+from app.services.almacenamiento import UPLOADS_DIR
 
 settings = get_settings()
 
@@ -23,5 +25,10 @@ app.add_middleware(
 api_router = APIRouter(prefix="/api")
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
+api_router.include_router(anuncios.router)
 
 app.include_router(api_router)
+
+# Fotos subidas sin Cloudinary: `GET /uploads/<ruta>` (fuera de /api, RN-33).
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
