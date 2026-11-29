@@ -91,8 +91,8 @@ export function PublishPage() {
 
   return (
     <section className="w-full">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Publicar anuncio</h1>
-      <p className="mt-2 max-w-2xl text-slate-600">
+      <h1 className="text-4xl font-bold tracking-normal text-asfalto-900">Publicar anuncio</h1>
+      <p className="mt-2 max-w-2xl text-asfalto-600">
         Completa los datos de tu vehículo y sube sus fotos. Un administrador revisará el anuncio
         antes de mostrarlo en el catálogo.
       </p>

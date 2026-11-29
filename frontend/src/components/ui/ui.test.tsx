@@ -28,7 +28,7 @@ describe('Button', () => {
       </>,
     )
 
-    expect(screen.getByRole('button', { name: 'Primario' })).toHaveClass('bg-orange-500')
+    expect(screen.getByRole('button', { name: 'Primario' })).toHaveClass('bg-senal-400')
     expect(screen.getByRole('button', { name: 'Secundario' })).toHaveClass('bg-white')
     expect(screen.getByRole('button', { name: 'Peligro' })).toHaveClass('bg-red-600')
   })
@@ -49,7 +49,7 @@ describe('Button', () => {
 describe('Card', () => {
   it('muestra su contenido', () => {
     render(<Card>Contenido</Card>)
-    expect(screen.getByText('Contenido')).toHaveClass('bg-white', 'rounded-2xl')
+    expect(screen.getByText('Contenido')).toHaveClass('bg-white', 'rounded-xl')
   })
 })
 

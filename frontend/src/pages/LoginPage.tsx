@@ -4,8 +4,8 @@ import { ApiError } from '../api/client'
 import { rutaInterna } from '../auth/rutaInterna'
 import { rutaPorRol } from '../auth/rutaPorRol'
 import { useAuth } from '../auth/useAuth'
+import { AuthLayout } from '../components/AuthLayout'
 import { Button } from '../components/ui/Button'
-import { Card } from '../components/ui/Card'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { TextField } from '../components/ui/TextField'
 
@@ -57,8 +57,8 @@ export function LoginPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-md">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Iniciar sesión</h1>
+    <AuthLayout titulo="Compra y vende vehículos con confianza.">
+      <h1 className="text-4xl font-bold tracking-normal text-asfalto-900">Iniciar sesión</h1>
 
       {state?.aviso && (
         <p
@@ -69,7 +69,7 @@ export function LoginPage() {
         </p>
       )}
 
-      <Card className="mt-6">
+      <div className="mt-6">
         <form noValidate onSubmit={handleSubmit} className="space-y-4">
           <TextField
             label="Email"
@@ -96,14 +96,14 @@ export function LoginPage() {
             Iniciar sesión
           </Button>
         </form>
-      </Card>
+      </div>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-asfalto-600">
         ¿No tienes cuenta?{' '}
-        <Link to="/registro" className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800">
+        <Link to="/registro" className="font-semibold text-selva-700 underline underline-offset-2 hover:text-selva-800">
           Regístrate
         </Link>
       </p>
-    </section>
+    </AuthLayout>
   )
 }

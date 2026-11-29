@@ -6,8 +6,8 @@ const tonos: Record<EstadoAnuncio, string> = {
   pendiente: 'bg-amber-50 text-amber-800 ring-amber-200',
   aprobado: 'bg-green-50 text-green-800 ring-green-200',
   rechazado: 'bg-red-50 text-red-800 ring-red-200',
-  pausado: 'bg-slate-100 text-slate-700 ring-slate-300',
-  retirado: 'bg-slate-100 text-slate-700 ring-slate-300',
+  pausado: 'bg-asfalto-100 text-asfalto-700 ring-asfalto-300',
+  retirado: 'bg-asfalto-100 text-asfalto-700 ring-asfalto-300',
 }
 
 /** Etiqueta con el estado del anuncio. */

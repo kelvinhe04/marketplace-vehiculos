@@ -108,17 +108,17 @@ export function CampoFotos({
         className={cx(
           'flex flex-col items-center rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors',
           arrastrando
-            ? 'border-blue-700 bg-blue-50'
-            : 'border-slate-300 bg-slate-50/70 hover:border-slate-400',
+            ? 'border-selva-700 bg-selva-50'
+            : 'border-asfalto-300 bg-asfalto-50/70 hover:border-asfalto-400',
         )}
       >
-        <span className="flex size-12 items-center justify-center rounded-full bg-blue-50 text-blue-700 ring-4 ring-blue-50/60">
+        <span className="flex size-12 items-center justify-center rounded-full bg-selva-50 text-selva-700 ring-4 ring-selva-50/60">
           <PhotoIcon className="size-6" />
         </span>
-        <p className="mt-3 text-sm font-semibold text-slate-900">
+        <p className="mt-3 text-sm font-semibold text-asfalto-900">
           {arrastrando ? 'Suelta las fotos aquí' : 'Arrastra y suelta tus fotos aquí'}
         </p>
-        <p className="mt-1 text-sm text-slate-600">o</p>
+        <p className="mt-1 text-sm text-asfalto-600">o</p>
         <Button
           variant="secondary"
           size="sm"
@@ -128,18 +128,18 @@ export function CampoFotos({
         >
           Elegir fotos
         </Button>
-        <p id={ayudaId} className="mt-3 max-w-md text-xs leading-relaxed text-slate-600">
+        <p id={ayudaId} className="mt-3 max-w-md text-xs leading-relaxed text-asfalto-600">
           JPG, PNG o WEBP, de hasta {MB} MB cada una. Máximo {MAX_FOTOS} fotos. La primera es la
           portada.
         </p>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <p className="text-slate-600">
+        <p className="text-asfalto-600">
           {fotos.length} de {MAX_FOTOS} fotos
         </p>
         {ocupado && (
-          <span role="status" className="font-medium text-slate-700">
+          <span role="status" className="font-medium text-asfalto-700">
             {textoOcupado}
           </span>
         )}
@@ -157,17 +157,17 @@ export function CampoFotos({
             return (
               <li
                 key={foto.clave}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                className="overflow-hidden rounded-xl border border-asfalto-200 bg-white shadow-xs"
               >
                 <div className="relative">
                   <img
                     id={imagenId}
                     src={foto.src}
                     alt={foto.alt}
-                    className="aspect-4/3 w-full bg-slate-100 object-cover"
+                    className="aspect-4/3 w-full bg-asfalto-100 object-cover"
                   />
                   {indice === 0 && (
-                    <span className="absolute left-2 top-2 rounded-md bg-blue-700 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
+                    <span className="absolute left-2 top-2 rounded-md bg-selva-700 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
                       Portada
                     </span>
                   )}

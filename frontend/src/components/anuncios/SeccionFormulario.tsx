@@ -19,10 +19,10 @@ export function SeccionFormulario({
   return (
     <Card className={cx('space-y-5', className)}>
       <div>
-        <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+        <h2 className="text-lg font-semibold tracking-tight text-asfalto-900">
           {titulo}
         </h2>
-        {descripcion && <p className="mt-1 text-sm text-slate-600">{descripcion}</p>}
+        {descripcion && <p className="mt-1 text-sm text-asfalto-600">{descripcion}</p>}
       </div>
       {children}
     </Card>

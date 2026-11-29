@@ -5,7 +5,7 @@ import { WrenchIcon } from './ui/icons'
 export function PlaceholderPage({ title }: { title: string }) {
   return (
     <section>
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">{title}</h1>
+      <h1 className="text-4xl font-bold tracking-normal text-asfalto-900">{title}</h1>
       <EmptyState
         className="mt-6"
         icon={<WrenchIcon className="size-8" />}

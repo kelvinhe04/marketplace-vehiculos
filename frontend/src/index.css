@@ -1,10 +1,47 @@
 @import 'tailwindcss';
 
+/*
+ * Identidad visual: señalética vial. Amarillo de taxi y de línea de calzada, asfalto oscuro
+ * para estructura y verde selva para enlaces y foco. Tipografía de rótulo (Barlow Condensed)
+ * en títulos y Public Sans para leer.
+ */
 @theme {
-  --font-sans:
-    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.05);
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-display:
+    'Barlow Condensed', 'Arial Narrow', ui-sans-serif, system-ui, 'Segoe UI', Arial, sans-serif;
+
+  /* Asfalto: grises con un toque verde, para texto, bordes y fondos. */
+  --color-asfalto-50: #f3f5f4;
+  --color-asfalto-100: #e7ebe9;
+  --color-asfalto-200: #d3dad7;
+  --color-asfalto-300: #b4bfbb;
+  --color-asfalto-400: #8a9893;
+  --color-asfalto-500: #66756f;
+  --color-asfalto-600: #4d5a55;
+  --color-asfalto-700: #3a4541;
+  --color-asfalto-800: #272f2c;
+  --color-asfalto-900: #171c1a;
+
+  /* Señal: el amarillo. Solo para la acción principal y los detalles de marca. */
+  --color-senal-50: #fff8d6;
+  --color-senal-100: #ffefa0;
+  --color-senal-200: #ffe36b;
+  --color-senal-300: #ffd63a;
+  --color-senal-400: #ffcb0f;
+  --color-senal-500: #ffc400;
+  --color-senal-600: #e0a900;
+  --color-senal-700: #a67a00;
+
+  /* Selva: verde para enlaces, foco y selección. */
+  --color-selva-50: #e8f5ef;
+  --color-selva-100: #c8e6d8;
+  --color-selva-200: #9fd2bb;
+  --color-selva-600: #0f7a5a;
+  --color-selva-700: #0b6247;
+  --color-selva-800: #084c38;
+  --color-selva-900: #063a2b;
+
+  --shadow-card: 0 1px 0 rgb(23 28 26 / 0.05), 0 2px 10px rgb(23 28 26 / 0.04);
 }
 
 @layer base {
@@ -13,12 +50,31 @@
   }
 
   body {
-    @apply bg-slate-50 font-sans text-slate-900 antialiased;
+    @apply bg-asfalto-50 font-sans text-asfalto-900 antialiased;
   }
 
   h1,
   h2,
   h3 {
-    @apply text-balance;
+    @apply font-display text-balance;
+  }
+
+  ::selection {
+    @apply bg-senal-300 text-asfalto-900;
+  }
+}
+
+@layer utilities {
+  /* Línea central de calzada: la firma visual del sitio, solo en encabezado y pie. */
+  .linea-calzada {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-senal-400) 0 22px,
+      transparent 22px 40px
+    );
+  }
+
+  .numeros-tabulares {
+    font-variant-numeric: tabular-nums lining-nums;
   }
 }

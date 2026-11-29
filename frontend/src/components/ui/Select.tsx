@@ -19,7 +19,7 @@ export function Select({ label, options, placeholder, error, id, className, ...p
 
   return (
     <div>
-      <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={selectId} className="block text-sm font-medium text-asfalto-700">
         {label}
       </label>
       <select

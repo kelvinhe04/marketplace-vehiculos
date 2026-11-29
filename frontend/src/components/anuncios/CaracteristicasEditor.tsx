@@ -49,7 +49,7 @@ export function CaracteristicasEditor({ valores, onChange }: CaracteristicasEdit
 
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="block text-sm font-medium text-asfalto-700">
         Características
       </label>
       <div className="flex items-start gap-2">
@@ -70,7 +70,7 @@ export function CaracteristicasEditor({ valores, onChange }: CaracteristicasEdit
           Agregar
         </Button>
       </div>
-      <p id={ayudaId} className="mt-1 text-sm text-slate-600">
+      <p id={ayudaId} className="mt-1 text-sm text-asfalto-600">
         Escribe una y pulsa Enter para sumarla a la lista. Por ejemplo: Cámara de reversa.
       </p>
       {error && (
@@ -89,14 +89,14 @@ export function CaracteristicasEditor({ valores, onChange }: CaracteristicasEdit
             return (
               <li
                 key={`${indice}-${valor}`}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white py-0.5 pl-3 pr-1 text-sm text-slate-800"
+                className="inline-flex items-center gap-1 rounded-full border border-asfalto-300 bg-white py-0.5 pl-3 pr-1 text-sm text-asfalto-800"
               >
                 <span id={textoId}>{valor}</span>
                 <button
                   type="button"
                   aria-describedby={textoId}
                   onClick={() => quitar(indice)}
-                  className="min-h-9 rounded-full px-3 text-xs font-semibold text-slate-600 hover:bg-slate-100 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+                  className="min-h-9 rounded-full px-3 text-xs font-semibold text-asfalto-600 hover:bg-asfalto-100 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-selva-700"
                 >
                   Quitar
                 </button>

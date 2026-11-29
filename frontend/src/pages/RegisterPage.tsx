@@ -4,8 +4,8 @@ import { ApiError } from '../api/client'
 import type { RegistroDatos } from '../auth/AuthContext'
 import { rutaPorRol } from '../auth/rutaPorRol'
 import { useAuth } from '../auth/useAuth'
+import { AuthLayout } from '../components/AuthLayout'
 import { Button } from '../components/ui/Button'
-import { Card } from '../components/ui/Card'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { TextField } from '../components/ui/TextField'
 
@@ -77,10 +77,10 @@ export function RegisterPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-md">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Crear cuenta</h1>
+    <AuthLayout titulo="Publica tu vehículo o encuentra el próximo.">
+      <h1 className="text-4xl font-bold tracking-normal text-asfalto-900">Crear cuenta</h1>
 
-      <Card className="mt-6">
+      <div className="mt-6">
         <form noValidate onSubmit={handleSubmit} className="space-y-4">
           <TextField
             label="Nombre"
@@ -123,12 +123,12 @@ export function RegisterPage() {
           />
 
           <fieldset>
-            <legend className="text-sm font-medium text-slate-700">Tipo de cuenta</legend>
+            <legend className="text-sm font-medium text-asfalto-700">Tipo de cuenta</legend>
             <div className="mt-2 grid grid-cols-2 gap-3">
               {ROLES.map(({ valor, etiqueta }) => (
                 <label
                   key={valor}
-                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 has-checked:border-blue-700 has-checked:bg-blue-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-blue-700"
+                  className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-asfalto-300 bg-white px-3 text-sm font-medium text-asfalto-700 has-checked:border-selva-700 has-checked:bg-selva-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-selva-700"
                 >
                   <input
                     type="radio"
@@ -136,7 +136,7 @@ export function RegisterPage() {
                     value={valor}
                     checked={datos.rol === valor}
                     onChange={() => elegirRol(valor)}
-                    className="size-4 accent-blue-700"
+                    className="size-4 accent-selva-700"
                   />
                   {etiqueta}
                 </label>
@@ -149,14 +149,14 @@ export function RegisterPage() {
             Crear cuenta
           </Button>
         </form>
-      </Card>
+      </div>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-asfalto-600">
         ¿Ya tienes cuenta?{' '}
-        <Link to="/login" className="font-semibold text-blue-700 underline underline-offset-2 hover:text-blue-800">
+        <Link to="/login" className="font-semibold text-selva-700 underline underline-offset-2 hover:text-selva-800">
           Inicia sesión
         </Link>
       </p>
-    </section>
+    </AuthLayout>
   )
 }

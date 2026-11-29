@@ -39,7 +39,7 @@ export function EditListingPage() {
 
   return (
     <section className="w-full">
-      <h1 className="text-3xl font-bold tracking-tight text-slate-900">Editar anuncio</h1>
+      <h1 className="text-4xl font-bold tracking-normal text-asfalto-900">Editar anuncio</h1>
       {/* `key` reinicia la carga si se pasa de un anuncio a otro sin salir de la página. */}
       <div className="mt-8">
         <CargaDelAnuncio key={id} id={id} />
@@ -168,8 +168,8 @@ function EdicionDelAnuncio({ anuncioInicial }: { anuncioInicial: AnuncioDetalle 
     <div className="space-y-5">
       <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="truncate text-lg font-semibold text-slate-900">{tituloAnuncio(anuncio)}</p>
-          <p className="mt-1 flex items-center gap-2 text-sm text-slate-600">
+          <p className="truncate text-lg font-semibold text-asfalto-900">{tituloAnuncio(anuncio)}</p>
+          <p className="mt-1 flex items-center gap-2 text-sm text-asfalto-600">
             Estado: <EstadoBadge estado={anuncio.estado} />
           </p>
         </div>
