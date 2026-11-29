@@ -1,4 +1,5 @@
-"""Endpoints del vendedor dueño (#7): publicar, editar, pausar, reanudar, eliminar y fotos.
+"""Endpoints de anuncios: catálogo público (#8) y acciones del vendedor dueño (#7): publicar,
+editar, pausar, reanudar, eliminar y fotos.
 
 En este router las rutas fijas (`/anuncios/opciones`, `/anuncios/comparar`, de #8 y #10) deben
 declararse antes que `/anuncios/{id}`, para que no se confundan con un ID.
@@ -6,12 +7,14 @@ declararse antes que `/anuncios/{id}`, para que no se confundan con un ID.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Path, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Path, Query, Response, UploadFile, status
 
 from app.core.deps import SesionDb, require_roles
 from app.models.usuario import Usuario
 from app.schemas.anuncio import AnuncioDetalle, AnuncioEntrada, FotoRespuesta
+from app.schemas.catalogo import FiltrosCatalogo, OpcionesCatalogo, PaginaAnuncios
 from app.services import anuncios as servicio
+from app.services import catalogo
 from app.services.almacenamiento import Almacenamiento, crear_almacenamiento
 
 router = APIRouter(prefix="/anuncios", tags=["anuncios"])
@@ -21,6 +24,21 @@ Vendedor = Annotated[Usuario, Depends(require_roles("vendedor"))]
 AnuncioId = Annotated[int, Path(alias="id")]
 FotoId = Annotated[int, Path()]
 AlmacenamientoActual = Annotated[Almacenamiento, Depends(crear_almacenamiento)]
+
+
+@router.get("", response_model=PaginaAnuncios)
+def listar(filtros: Annotated[FiltrosCatalogo, Query()], db: SesionDb):
+    """Catálogo público: anuncios aprobados de vendedores activos (RN-35 a RN-40).
+
+    Es público: el token se ignora.
+    """
+    return catalogo.listar_catalogo(db, filtros)
+
+
+@router.get("/opciones", response_model=OpcionesCatalogo)
+def opciones(db: SesionDb):
+    """Valores para llenar los filtros del catálogo (RN-41)."""
+    return catalogo.obtener_opciones(db)
 
 
 @router.post("", response_model=AnuncioDetalle, status_code=status.HTTP_201_CREATED)
