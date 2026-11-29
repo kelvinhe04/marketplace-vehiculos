@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Path, Query, Response, UploadFile, status
 
-from app.core.deps import SesionDb, require_roles
+from app.core.deps import SesionDb, get_current_user_optional, require_roles
 from app.models.usuario import Usuario
 from app.schemas.anuncio import AnuncioDetalle, AnuncioEntrada, FotoRespuesta
 from app.schemas.catalogo import FiltrosCatalogo, OpcionesCatalogo, PaginaAnuncios
@@ -21,6 +21,7 @@ router = APIRouter(prefix="/anuncios", tags=["anuncios"])
 
 # El rol se comprueba antes que el cuerpo y que la ruta (401 → 403 → 422).
 Vendedor = Annotated[Usuario, Depends(require_roles("vendedor"))]
+UsuarioOpcional = Annotated[Usuario | None, Depends(get_current_user_optional)]
 AnuncioId = Annotated[int, Path(alias="id")]
 FotoId = Annotated[int, Path()]
 AlmacenamientoActual = Annotated[Almacenamiento, Depends(crear_almacenamiento)]
@@ -39,6 +40,14 @@ def listar(filtros: Annotated[FiltrosCatalogo, Query()], db: SesionDb):
 def opciones(db: SesionDb):
     """Valores para llenar los filtros del catálogo (RN-41)."""
     return catalogo.obtener_opciones(db)
+
+
+@router.get("/{id}", response_model=AnuncioDetalle)
+def detalle(anuncio_id: AnuncioId, usuario: UsuarioOpcional, db: SesionDb):
+    """Detalle del anuncio. Público si es público; el dueño y el admin lo ven en cualquier
+    estado (RN-11, RN-13). El token es opcional: si no sirve, se trata como anónimo.
+    """
+    return servicio.obtener_detalle(db, usuario, anuncio_id)
 
 
 @router.post("", response_model=AnuncioDetalle, status_code=status.HTTP_201_CREATED)

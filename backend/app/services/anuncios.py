@@ -121,6 +121,23 @@ def _borrar_archivos(almacenamiento: Almacenamiento, public_ids: list[str]) -> N
 # --- Anuncios --------------------------------------------------------------------------------
 
 
+def obtener_detalle(db: Session, usuario: Usuario | None, anuncio_id: int) -> Anuncio:
+    """Detalle de un anuncio (#9). Lo ve cualquiera si es público (RN-11); si no, solo su dueño
+    y el admin (RN-13). Para el resto, un anuncio no público no existe (404).
+    """
+    anuncio = None
+    if 0 < anuncio_id <= ID_MAXIMO:
+        anuncio = db.get(Anuncio, anuncio_id)
+    if anuncio is None:
+        raise _error(status.HTTP_404_NOT_FOUND, MENSAJE_NO_ENCONTRADO)
+    es_dueno_o_admin = usuario is not None and (
+        usuario.rol == "admin" or usuario.id == anuncio.vendedor_id
+    )
+    if not es_dueno_o_admin and not es_publico(anuncio):
+        raise _error(status.HTTP_404_NOT_FOUND, MENSAJE_NO_ENCONTRADO)
+    return anuncio
+
+
 def crear_anuncio(db: Session, vendedor: Usuario, datos: AnuncioEntrada) -> Anuncio:
     """T1: publica un anuncio nuevo en estado `pendiente` (RN-15, RN-16)."""
     anuncio = Anuncio(
