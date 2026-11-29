@@ -28,7 +28,7 @@ erDiagram
         varchar(100) nombre
         varchar(255) email UK "en minusculas"
         varchar(255) password_hash
-        varchar(20) telefono "opcional"
+        varchar(20) telefono "obligatorio si es vendedor"
         varchar(20) rol "comprador, vendedor o admin"
         boolean activo "default true"
         timestamptz creado_en
@@ -54,7 +54,7 @@ erDiagram
         varchar(500) motivo_rechazo "solo si rechazado"
         timestamptz creado_en
         timestamptz actualizado_en
-        timestamptz aprobado_en "nulo hasta aprobar"
+        timestamptz aprobado_en "nulo en pendiente y rechazado"
     }
 
     fotos {
@@ -84,7 +84,7 @@ erDiagram
 | `nombre` | `varchar(100)` | No | — | 2 a 100 caracteres (RN-5) |
 | `email` | `varchar(255)` | No | — | Único (`uq_usuarios_email`). Se guarda en minúsculas: `ck_usuarios_email_minusculas` (`email = lower(email)`) (RN-3) |
 | `password_hash` | `varchar(255)` | No | — | Hash Argon2. Nunca la contraseña en texto plano (RN-4) |
-| `telefono` | `varchar(20)` | Sí | `null` | 7 a 20 caracteres: dígitos, espacios, `+`, `-`, `(`, `)` (RN-5) |
+| `telefono` | `varchar(20)` | Sí | `null` | 7 a 20 caracteres: dígitos, espacios, `+`, `-`, `(`, `)` (RN-5). Obligatorio para los vendedores: `ck_usuarios_telefono_vendedor` (`rol <> 'vendedor' OR telefono IS NOT NULL`). Nulo solo en compradores y en el admin |
 | `rol` | `varchar(20)` | No | — | `ck_usuarios_rol`: `comprador`, `vendedor` o `admin` |
 | `activo` | `boolean` | No | `true` | Un usuario inactivo no inicia sesión ni usa su token (RN-9) |
 | `creado_en` | `timestamptz` | No | `now()` | Fecha de registro |
@@ -114,9 +114,13 @@ Los usuarios no se borran: se desactivan (RN-51).
 | `motivo_rechazo` | `varchar(500)` | Sí | `null` | `ck_anuncios_motivo`: `(estado = 'rechazado') = (motivo_rechazo IS NOT NULL)` (RN-24) |
 | `creado_en` | `timestamptz` | No | `now()` | Fecha de publicación |
 | `actualizado_en` | `timestamptz` | No | `now()` | Cambia con cada cambio del anuncio, de su estado o de sus fotos (RN-27) |
-| `aprobado_en` | `timestamptz` | Sí | `null` | Fecha en que el admin lo aprobó (RN-23). `ck_anuncios_aprobado_en`: `(estado IN ('aprobado', 'pausado', 'retirado')) = (aprobado_en IS NOT NULL)` |
+| `aprobado_en` | `timestamptz` | Sí | `null` | Fecha de la última aprobación del admin (RN-23). Vuelve a nulo cuando el dueño edita el anuncio. `ck_anuncios_aprobado_en`: `(estado IN ('aprobado', 'pausado', 'retirado')) = (aprobado_en IS NOT NULL)` |
 
-La restricción `ck_anuncios_aprobado_en` se cumple siempre porque un anuncio `pendiente` o `rechazado` nunca estuvo aprobado: a `pendiente` solo se llega al publicar o al editar un rechazado, y a `rechazado` solo desde `pendiente` (RN-21).
+La restricción `ck_anuncios_aprobado_en` se cumple siempre por estas razones (RN-21, RN-23):
+
+- Al aprobar (T2) se guarda la fecha, y pausar, reanudar y retirar la conservan.
+- Toda transición que lleva a `pendiente` (publicar y editar, T1 y T4 a T7) deja `aprobado_en` en nulo.
+- A `rechazado` solo se llega desde `pendiente` (T3), que ya lo tiene en nulo.
 
 ### `fotos`
 
@@ -202,7 +206,7 @@ Cada tabla se crea en la migración del issue que la usa primero:
 | Issue | Migración |
 |---|---|
 | #2 | Extensión `vector` (ya existe) |
-| #6 | Tabla `usuarios` |
+| #6 | Tabla `usuarios`, con la restricción `ck_usuarios_telefono_vendedor`. Si la migración de la tabla ya está en `main`, la restricción va en una migración nueva: una migración ya aplicada no se edita |
 | #7 | Tablas `anuncios` y `fotos` |
 | #8 | Extensión `unaccent` (`CREATE EXTENSION IF NOT EXISTS unaccent`) |
 | #15 | Tabla `anuncio_embeddings` |
