@@ -41,7 +41,7 @@ Director (humano)
 3. `qa-tester` escribe y corre las pruebas de los criterios de aceptación.
 4. El orquestador hace un commit por agente (trailer `Agente:`) y abre el Pull Request.
 5. `revisor` revisa el diff y publica sus hallazgos como comentario en el PR.
-6. El director revisa el PR y hace el merge. Los agentes no pueden hacer merge: `gh pr merge` está bloqueado en `.claude/settings.json`.
+6. El director revisa el PR y hace el merge. Los agentes no pueden hacer merge: `.claude/settings.json` les bloquea `gh pr merge`, el merge por `gh api` y el `push` a `main` (en Bash y en PowerShell), y la protección de `main` en GitHub también aplica al administrador.
 
 ## MCP
 

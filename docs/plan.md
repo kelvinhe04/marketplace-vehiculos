@@ -158,18 +158,23 @@ El repo tendrá un `.env.example` con los nombres de las variables, pero sin val
 3. **No se hace commit directo a `main`.** Todo entra por Pull Request.
 4. Cada PR cierra su issue (`Closes #N`) y debe tener **CI en verde** y **mi revisión** antes del merge.
 5. Merge con **merge commit** (no squash), para que el historial conserve cada commit del humano y de los agentes y se vean las ramas. Después se borra la rama.
-6. **El merge lo hago yo, nunca un agente.** Los agentes abren el PR, pero no pueden hacer merge: `gh pr merge` está bloqueado en `.claude/settings.json`. Antes del merge dejo un comentario en el PR con lo que revisé y corregí.
-7. **Protección de `main` en GitHub:** exigir PR y CI en verde. Sin aprobaciones obligatorias: los PR se abren con mi cuenta y GitHub no deja aprobar un PR propio.
+6. **El merge lo hago yo, nunca un agente.** Los agentes abren el PR, pero no pueden hacer merge: `.claude/settings.json` les bloquea `gh pr merge`, el merge por `gh api` y el `push` a `main`, tanto en Bash como en PowerShell. Antes del merge dejo un comentario en el PR con lo que revisé y corregí.
+7. **Protección de `main` en GitHub:** exigir PR y CI en verde, también para el administrador (`enforce_admins`), porque los agentes usan mi cuenta. Sin aprobaciones obligatorias: los PR se abren con mi cuenta y GitHub no deja aprobar un PR propio.
 
 `.claude/settings.json` del repo:
 
 ```json
 {
   "permissions": {
-    "deny": ["Bash(gh pr merge:*)"]
+    "deny": [
+      "Bash(gh pr merge*)", "Bash(gh *pr merge*)", "Bash(gh api *merge*)", "Bash(git *push*main)",
+      "PowerShell(gh pr merge*)", "PowerShell(gh *pr merge*)", "PowerShell(gh api *merge*)", "PowerShell(git *push*main)"
+    ]
   }
 }
 ```
+
+Es una barrera contra errores, no contra mala intención: la protección de `main` en GitHub es la que de verdad impide un `push` directo.
 
 ### 4.2 Convenciones
 
