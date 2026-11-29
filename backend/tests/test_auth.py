@@ -1,4 +1,4 @@
-"""Pruebas de #6 — Registro, login y roles: criterios CA-6.1 a CA-6.14 de
+"""Pruebas de #6 — Registro, login y roles: criterios CA-6.1 a CA-6.14 y CA-6.27 de
 `specs/acceptance-criteria.md`.
 
 Cada prueba lleva en su nombre el criterio que comprueba (`test_ca_6_<n>_...`).
@@ -17,6 +17,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
@@ -141,12 +142,30 @@ def test_ca_6_2_registro_de_vendedor_guarda_rol_y_telefono(client: TestClient):
 @pytest.mark.parametrize(
     "telefono", ["", "   ", None, SIN_CAMPO], ids=["vacio", "espacios", "null", "ausente"]
 )
-def test_ca_6_2_telefono_vacio_queda_como_null(client: TestClient, db: Session, telefono: object):
-    respuesta = _registrar(client, telefono=telefono)
+def test_ca_6_2_telefono_vacio_de_un_comprador_queda_como_null(
+    client: TestClient, db: Session, telefono: object
+):
+    respuesta = _registrar(client, rol="comprador", telefono=telefono)
 
     assert respuesta.status_code == 201
+    assert respuesta.json()["usuario"]["rol"] == "comprador"
     assert respuesta.json()["usuario"]["telefono"] is None
     assert db.scalars(select(Usuario)).one().telefono is None
+
+
+def test_ca_6_2_un_comprador_con_telefono_lo_conserva(client: TestClient, db: Session):
+    respuesta = _registrar(client, rol="comprador", telefono="+507 6000-1111")
+
+    assert respuesta.status_code == 201
+    assert respuesta.json()["usuario"]["telefono"] == "+507 6000-1111"
+    assert db.scalars(select(Usuario)).one().telefono == "+507 6000-1111"
+
+
+def test_ca_6_2_el_vendedor_con_telefono_queda_guardado_en_la_base(client: TestClient, db: Session):
+    _registrar(client, rol="vendedor", telefono="+507 6000-1111")
+
+    usuario = db.scalars(select(Usuario)).one()
+    assert (usuario.rol, usuario.telefono) == ("vendedor", "+507 6000-1111")
 
 
 def test_ca_6_3_registro_con_rol_admin_da_422_y_no_crea_usuario(client: TestClient, db: Session):
@@ -321,6 +340,110 @@ def test_ca_6_6_dos_usuarios_con_la_misma_contrasena_tienen_hashes_distintos(
     hashes = db.scalars(select(Usuario.password_hash)).all()
     assert len(hashes) == 2
     assert hashes[0] != hashes[1]
+
+
+# ---------------------------------------------------------------------------
+# CA-6.27 — El teléfono es obligatorio para los vendedores (RN-5)
+# ---------------------------------------------------------------------------
+
+MSG_422_TELEFONO_VENDEDOR = "telefono: es obligatorio para vendedores"
+
+
+@pytest.mark.parametrize(
+    "telefono",
+    [SIN_CAMPO, None, "", "   ", " \t "],
+    ids=["ausente", "null", "vacio", "espacios", "espacios_y_tabulacion"],
+)
+def test_ca_6_27_vendedor_sin_telefono_da_422_y_no_crea_usuario(
+    client: TestClient, db: Session, telefono: object
+):
+    respuesta = _registrar(client, rol="vendedor", telefono=telefono)
+
+    assert respuesta.status_code == 422
+    assert respuesta.json() == {"detail": MSG_422_TELEFONO_VENDEDOR}
+    assert _cantidad_usuarios(db) == 0
+
+
+def test_ca_6_27_el_rechazo_no_deja_la_cuenta_creada_ni_el_email_ocupado(
+    client: TestClient, db: Session
+):
+    """Sin teléfono no se crea nada: el mismo email se puede registrar después con teléfono."""
+    rechazado = _registrar(client, rol="vendedor", telefono=None)
+    assert rechazado.status_code == 422
+    assert "access_token" not in rechazado.json()
+
+    aceptado = _registrar(client, rol="vendedor", telefono="+507 6000-1111")
+
+    assert aceptado.status_code == 201
+    assert aceptado.json()["usuario"]["telefono"] == "+507 6000-1111"
+    assert _cantidad_usuarios(db) == 1
+
+
+def test_ca_6_27_el_mismo_registro_como_comprador_si_se_acepta(client: TestClient, db: Session):
+    """El teléfono solo es obligatorio para el vendedor: con el rol comprador pasa."""
+    assert _registrar(client, rol="vendedor", telefono=None).status_code == 422
+
+    respuesta = _registrar(client, rol="comprador", telefono=None)
+
+    assert respuesta.status_code == 201
+    assert respuesta.json()["usuario"]["telefono"] is None
+    assert _cantidad_usuarios(db) == 1
+
+
+@pytest.mark.parametrize(
+    ("cambio", "detalle"),
+    [
+        ({"password": "1234567"}, "password: debe tener al menos 8 caracteres"),
+        ({"email": "sin-arroba"}, "email: no es un email válido"),
+        ({"nombre": "A"}, "nombre: debe tener al menos 2 caracteres"),
+    ],
+    ids=["password_corta", "email_invalido", "nombre_corto"],
+)
+def test_ca_6_27_si_otro_campo_es_invalido_se_responde_el_error_de_ese_campo(
+    client: TestClient, db: Session, cambio: dict[str, object], detalle: str
+):
+    """La comprobación del teléfono va después de validar cada campo (specs/api.md)."""
+    respuesta = _registrar(client, rol="vendedor", telefono=None, **cambio)
+
+    assert respuesta.status_code == 422
+    assert respuesta.json() == {"detail": detalle}
+    assert _cantidad_usuarios(db) == 0
+
+
+def test_ca_6_27_un_telefono_con_formato_invalido_da_el_error_de_formato(
+    client: TestClient, db: Session
+):
+    respuesta = _registrar(client, rol="vendedor", telefono="abc12345")
+
+    assert respuesta.status_code == 422
+    assert respuesta.json() == {"detail": "telefono: valor no válido"}
+    assert _cantidad_usuarios(db) == 0
+
+
+def test_ca_6_27_la_base_rechaza_un_vendedor_sin_telefono(db: Session):
+    """Restricción `ck_usuarios_telefono_vendedor`: la regla también vale fuera de la API."""
+    with pytest.raises(IntegrityError, match="ck_usuarios_telefono_vendedor"):
+        with db.begin_nested():
+            _crear_usuario(db, email="vendedor@example.com", rol="vendedor", telefono=None)
+
+    assert _cantidad_usuarios(db) == 0
+
+
+def test_ca_6_27_la_restriccion_de_la_base_solo_afecta_a_los_vendedores(db: Session):
+    _crear_usuario(db, email="vendedor@example.com", rol="vendedor", telefono="+507 6000-1111")
+    _crear_usuario(db, email="comprador@example.com", rol="comprador", telefono=None)
+    _crear_usuario(db, email="admin@example.com", rol="admin", telefono=None)
+
+    assert _cantidad_usuarios(db) == 3
+
+
+def test_ca_6_27_no_se_puede_dejar_a_un_vendedor_existente_sin_telefono(db: Session):
+    vendedor = _crear_usuario(db, rol="vendedor", telefono="+507 6000-1111")
+
+    with pytest.raises(IntegrityError, match="ck_usuarios_telefono_vendedor"):
+        with db.begin_nested():
+            vendedor.telefono = None
+            db.flush()
 
 
 # ---------------------------------------------------------------------------
@@ -664,6 +787,32 @@ def test_ca_6_14_con_jwt_secret_definido_las_settings_cargan(monkeypatch: pytest
     monkeypatch.setenv("JWT_SECRET", "un-secreto-valido")
 
     assert Settings(_env_file=None).jwt_secret == "un-secreto-valido"
+
+
+def test_ca_6_14_un_jwt_secret_vacio_en_el_archivo_env_tambien_falla(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    """RN-92: `JWT_SECRET=` en un `.env` impide arrancar (se usa un `.env` propio, no el real)."""
+    env = tmp_path / ".env"
+    env.write_text("JWT_SECRET=\nLLM_PROVIDER=fake\n", encoding="utf-8")
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+
+    with pytest.raises(ValidationError, match="JWT_SECRET"):
+        Settings(_env_file=env)
+
+
+def test_rn_92_una_variable_opcional_vacia_toma_su_valor_por_defecto(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """`JWT_EXPIRES_MINUTES=` vale 480 y `FRONTEND_URL=` su valor por defecto (RN-7, RN-92)."""
+    monkeypatch.setenv("JWT_SECRET", "un-secreto-valido")
+    monkeypatch.setenv("JWT_EXPIRES_MINUTES", "")
+    monkeypatch.setenv("FRONTEND_URL", "")
+
+    ajustes = Settings(_env_file=None)
+
+    assert ajustes.jwt_expires_minutes == 480
+    assert ajustes.frontend_url == "http://localhost:5173"
 
 
 def test_ca_6_14_el_error_de_settings_no_filtra_otros_secretos(monkeypatch: pytest.MonkeyPatch):

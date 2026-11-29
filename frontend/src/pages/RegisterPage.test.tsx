@@ -1,4 +1,4 @@
-/** Pruebas de la página `/registro` — criterios CA-6.15 a CA-6.18. */
+/** Pruebas de la página `/registro` — criterios CA-6.15 a CA-6.18 y CA-6.28. */
 import { screen, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -70,6 +70,206 @@ describe('CA-6.15 formulario de registro', () => {
     await user.click(crearCuenta())
 
     expect(await within(menuPrincipal()).findByText('Ana Castillo')).toBeInTheDocument()
+  })
+})
+
+describe('CA-6.15 etiqueta del teléfono según el rol', () => {
+  it('CA-6.15 con "Comprador" elegido (el rol por defecto) la etiqueta es "Teléfono (opcional)"', () => {
+    renderAt('/registro')
+
+    expect(screen.getByRole('radio', { name: 'Comprador' })).toBeChecked()
+    expect(screen.getByLabelText('Teléfono (opcional)')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Teléfono')).not.toBeInTheDocument()
+  })
+
+  it('CA-6.15 con "Vendedor" elegido la etiqueta es "Teléfono"', async () => {
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+
+    expect(screen.getByLabelText('Teléfono')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Teléfono (opcional)')).not.toBeInTheDocument()
+    expect(screen.queryByText('Teléfono (opcional)')).not.toBeInTheDocument()
+  })
+
+  it('CA-6.15 la etiqueta sigue al rol cada vez que se cambia y conserva lo escrito', async () => {
+    renderAt('/registro')
+    const user = userEvent.setup()
+    await user.type(screen.getByLabelText('Teléfono (opcional)'), '+507 6000-1111')
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    expect(screen.getByLabelText('Teléfono')).toHaveValue('+507 6000-1111')
+
+    await user.click(screen.getByRole('radio', { name: 'Comprador' }))
+    expect(screen.getByLabelText('Teléfono (opcional)')).toHaveValue('+507 6000-1111')
+    expect(screen.queryByLabelText('Teléfono')).not.toBeInTheDocument()
+  })
+})
+
+describe('CA-6.28 el teléfono es obligatorio para el vendedor', () => {
+  const datosValidos = {
+    nombre: 'Ana Castillo',
+    email: 'ana@example.com',
+    password: 'una-clave-segura',
+  }
+
+  it('CA-6.28 con "Vendedor" y el teléfono vacío muestra "Este campo es obligatorio." junto al teléfono y no llama a la API', async () => {
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await llenar(user, datosValidos)
+    await user.click(crearCuenta())
+
+    expect(screen.getAllByText('Este campo es obligatorio.')).toHaveLength(1)
+    // El mensaje queda junto al campo del teléfono y solo en él.
+    expect(screen.getByLabelText('Teléfono')).toHaveAccessibleDescription('Este campo es obligatorio.')
+    expect(screen.getByLabelText('Teléfono')).toBeInvalid()
+    for (const campo of ['Nombre', 'Email', 'Contraseña']) {
+      expect(screen.getByLabelText(campo)).toBeValid()
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(localStorage.getItem(TOKEN)).toBeNull()
+  })
+
+  it('CA-6.28 con "Vendedor" y el teléfono con solo espacios también lo marca y no llama a la API', async () => {
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await llenar(user, { ...datosValidos, telefono: '   ' })
+    await user.click(crearCuenta())
+
+    expect(screen.getByLabelText('Teléfono')).toHaveAccessibleDescription('Este campo es obligatorio.')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('CA-6.28 con "Vendedor" y todo vacío marca los cuatro campos y no llama a la API', async () => {
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await user.click(crearCuenta())
+
+    expect(screen.getAllByText('Este campo es obligatorio.')).toHaveLength(4)
+    for (const campo of ['Nombre', 'Email', 'Contraseña', 'Teléfono']) {
+      expect(screen.getByLabelText(campo)).toBeInvalid()
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('CA-6.28 con "Vendedor" y una contraseña corta, el error de la contraseña convive con el del teléfono', async () => {
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await llenar(user, { ...datosValidos, password: '1234567' })
+    await user.click(crearCuenta())
+
+    expect(screen.getByLabelText('Contraseña')).toHaveAccessibleDescription(
+      'La contraseña debe tener al menos 8 caracteres.',
+    )
+    expect(screen.getByLabelText('Teléfono')).toHaveAccessibleDescription('Este campo es obligatorio.')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('CA-6.28 con "Vendedor" y un teléfono escrito llama a la API con el rol y el teléfono', async () => {
+    simularApi({ 'POST /auth/registro': conSesion('vendedor', 'tok-vendedor', 'Ana Castillo', 201) })
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await llenar(user, { ...datosValidos, telefono: '+507 6000-1111' })
+    await user.click(crearCuenta())
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mis anuncios' })).toBeInTheDocument()
+    expect(llamadasA('POST', '/auth/registro')).toHaveLength(1)
+    const [, init] = llamadasA('POST', '/auth/registro')[0]
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      rol: 'vendedor',
+      telefono: '+507 6000-1111',
+    })
+    expect(screen.queryByText('Este campo es obligatorio.')).not.toBeInTheDocument()
+  })
+
+  it('CA-6.28 con "Comprador" y el teléfono vacío sí llama a POST /auth/registro', async () => {
+    simularApi({ 'POST /auth/registro': conSesion('comprador', 'tok-comprador', 'Ana Castillo', 201) })
+    const router = renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Comprador' }))
+    await llenar(user, datosValidos)
+    await user.click(crearCuenta())
+
+    expect(await within(menuPrincipal()).findByText('Ana Castillo')).toBeInTheDocument()
+    expect(llamadasA('POST', '/auth/registro')).toHaveLength(1)
+    const [, init] = llamadasA('POST', '/auth/registro')[0]
+    expect(JSON.parse(String(init?.body))).toMatchObject({ rol: 'comprador', telefono: null })
+    expect(router.state.location.pathname).toBe('/')
+    expect(screen.queryByText('Este campo es obligatorio.')).not.toBeInTheDocument()
+  })
+
+  it('CA-6.28 con "Comprador" y el teléfono con solo espacios también llama a la API', async () => {
+    simularApi({ 'POST /auth/registro': conSesion('comprador', 'tok-comprador', 'Ana Castillo', 201) })
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await llenar(user, { ...datosValidos, telefono: '   ' })
+    await user.click(crearCuenta())
+
+    expect(await within(menuPrincipal()).findByText('Ana Castillo')).toBeInTheDocument()
+    expect(llamadasA('POST', '/auth/registro')).toHaveLength(1)
+  })
+
+  it('CA-6.28 si se pasa de "Vendedor" a "Comprador" el error del teléfono desaparece y ya se puede registrar', async () => {
+    simularApi({ 'POST /auth/registro': conSesion('comprador', 'tok-comprador', 'Ana Castillo', 201) })
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await llenar(user, datosValidos)
+    await user.click(crearCuenta())
+    expect(screen.getByLabelText('Teléfono')).toBeInvalid()
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('radio', { name: 'Comprador' }))
+
+    expect(screen.getByLabelText('Teléfono (opcional)')).toBeValid()
+    expect(screen.queryByText('Este campo es obligatorio.')).not.toBeInTheDocument()
+    await user.click(crearCuenta())
+    expect(await within(menuPrincipal()).findByText('Ana Castillo')).toBeInTheDocument()
+    expect(llamadasA('POST', '/auth/registro')).toHaveLength(1)
+  })
+
+  it('CA-6.28 si se pasa de "Comprador" a "Vendedor" con el teléfono vacío, vuelve a exigirlo', async () => {
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await llenar(user, datosValidos)
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await user.click(crearCuenta())
+
+    expect(screen.getByLabelText('Teléfono')).toHaveAccessibleDescription('Este campo es obligatorio.')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('CA-6.28 si la API responde 422 por el teléfono muestra su detail y conserva los datos', async () => {
+    simularApi({
+      'POST /auth/registro': () => json({ detail: 'telefono: es obligatorio para vendedores' }, 422),
+    })
+    renderAt('/registro')
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: 'Vendedor' }))
+    await llenar(user, { ...datosValidos, telefono: '+507 6000-1111' })
+    await user.click(crearCuenta())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'telefono: es obligatorio para vendedores',
+    )
+    expect(screen.getByLabelText('Teléfono')).toHaveValue('+507 6000-1111')
+    expect(localStorage.getItem(TOKEN)).toBeNull()
   })
 })
 

@@ -71,9 +71,14 @@ export function llamadasA(metodo: string, ruta: string) {
   )
 }
 
-/** Monta la app en la ruta indicada y devuelve el router para leer la ubicación. */
-export function renderAt(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] })
+/**
+ * Monta la app en la ruta indicada y devuelve el router para leer la ubicación.
+ * Con `state`, la entrada inicial lleva ese estado de navegación (como si otra página
+ * hubiera navegado ahí con `navigate(path, { state })`); en ese caso `path` no lleva query.
+ */
+export function renderAt(path: string, state?: unknown) {
+  const entrada = state === undefined ? path : { pathname: path, state }
+  const router = createMemoryRouter(routes, { initialEntries: [entrada] })
   const vista = render(<RouterProvider router={router} />)
   return Object.assign(router, { desmontar: vista.unmount })
 }
