@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.core.errors import manejar_error_de_validacion
-from app.routers import anuncios, auth, health, vendedores
+from app.routers import admin, anuncios, auth, health, vendedores
 from app.services.almacenamiento import UPLOADS_DIR
 
 settings = get_settings()
@@ -26,6 +26,7 @@ api_router = APIRouter(prefix="/api")
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
 api_router.include_router(anuncios.router)
+api_router.include_router(admin.router)
 api_router.include_router(vendedores.router)
 
 app.include_router(api_router)
