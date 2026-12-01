@@ -153,7 +153,7 @@ export function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-asfalto-600">
         ¿Ya tienes cuenta?{' '}
-        <Link to="/login" className="font-semibold text-selva-700 underline underline-offset-2 hover:text-selva-800">
+        <Link to="/login" className="font-semibold text-selva-700 hover:text-selva-800">
           Inicia sesión
         </Link>
       </p>

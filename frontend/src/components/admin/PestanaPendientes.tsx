@@ -88,7 +88,7 @@ export function PestanaPendientes() {
                     <img
                       src={urlFoto(anuncio.foto_portada)}
                       alt=""
-                      className="size-full object-cover"
+                      className="size-full object-contain"
                     />
                   ) : (
                     <div

@@ -111,7 +111,7 @@ export function PestanaAnuncios() {
               {pagina.items.map((anuncio) => (
                 <tr key={anuncio.id}>
                   <td className="px-4 py-3 font-medium text-asfalto-900">
-                    <Link to={`/anuncios/${anuncio.id}`} className="hover:text-selva-700 hover:underline">
+                    <Link to={`/anuncios/${anuncio.id}`} className="hover:text-selva-700">
                       {tituloAnuncio(anuncio)}
                     </Link>
                   </td>

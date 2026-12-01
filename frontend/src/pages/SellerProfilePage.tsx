@@ -91,7 +91,7 @@ function Perfil({ perfil }: { perfil: PerfilVendedor }) {
           <li>
             <a
               href={`tel:${perfil.telefono}`}
-              className="font-medium text-selva-700 hover:underline"
+              className="font-medium text-selva-700"
             >
               {perfil.telefono}
             </a>
@@ -99,7 +99,7 @@ function Perfil({ perfil }: { perfil: PerfilVendedor }) {
           <li>
             <a
               href={`mailto:${perfil.email}`}
-              className="font-medium text-selva-700 hover:underline"
+              className="font-medium text-selva-700"
             >
               {perfil.email}
             </a>

@@ -114,7 +114,7 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
         <img
           src={urlFoto(fotos[elegida].url)}
           alt={`${titulo}, foto ${elegida + 1} de ${fotos.length}`}
-          className="aspect-[4/3] w-full object-cover"
+          className="aspect-[4/3] w-full object-contain"
         />
       </div>
       {fotos.length > 1 && (
@@ -131,7 +131,7 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
                   indice === elegida ? 'border-senal-500' : 'border-transparent opacity-70 hover:opacity-100',
                 )}
               >
-                <img src={urlFoto(foto.url)} alt="" className="aspect-[4/3] w-full object-cover" />
+                <img src={urlFoto(foto.url)} alt="" className="aspect-[4/3] w-full object-contain" />
               </button>
             </li>
           ))}
@@ -158,7 +158,7 @@ function Detalle({ anuncio }: { anuncio: AnuncioDetalle }) {
     <article>
       <Link
         to="/"
-        className="rounded text-sm font-semibold text-selva-700 underline underline-offset-2 hover:text-selva-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
+        className="rounded text-sm font-semibold text-selva-700 hover:text-selva-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
       >
         Volver al catálogo
       </Link>
@@ -198,7 +198,7 @@ function Detalle({ anuncio }: { anuncio: AnuncioDetalle }) {
             <p className="mt-2">
               <Link
                 to={`/vendedores/${vendedor.id}`}
-                className="rounded font-semibold text-senal-300 underline underline-offset-2 hover:text-senal-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
+                className="rounded font-semibold text-senal-300 hover:text-senal-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
               >
                 {vendedor.nombre}
               </Link>
@@ -207,7 +207,7 @@ function Detalle({ anuncio }: { anuncio: AnuncioDetalle }) {
               <li>
                 <a
                   href={`tel:${vendedor.telefono}`}
-                  className="rounded underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
+                  className="rounded hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
                 >
                   {vendedor.telefono}
                 </a>
@@ -215,7 +215,7 @@ function Detalle({ anuncio }: { anuncio: AnuncioDetalle }) {
               <li>
                 <a
                   href={`mailto:${vendedor.email}`}
-                  className="rounded break-all underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
+                  className="rounded break-all hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
                 >
                   {vendedor.email}
                 </a>
