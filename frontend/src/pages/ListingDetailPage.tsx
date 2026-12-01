@@ -114,7 +114,7 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
         <img
           src={urlFoto(fotos[elegida].url)}
           alt={`${titulo}, foto ${elegida + 1} de ${fotos.length}`}
-          className="aspect-[4/3] w-full object-contain"
+          className="h-auto w-full"
         />
       </div>
       {fotos.length > 1 && (
