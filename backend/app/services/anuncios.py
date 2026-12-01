@@ -19,6 +19,7 @@ from app.models.anuncio import Anuncio, Foto
 from app.models.usuario import Usuario
 from app.schemas.anuncio import AnuncioEntrada
 from app.services.almacenamiento import Almacenamiento, ErrorAlmacenamiento, FotoGuardada
+from app.services.embeddings import borrar_embedding, generar_embedding
 from app.services.imagenes import (
     MENSAJE_FORMATO_NO_PERMITIDO,
     MENSAJE_FOTO_MUY_PESADA,
@@ -40,27 +41,6 @@ MENSAJE_SOLO_PAUSAR_APROBADO = "Solo se puede pausar un anuncio aprobado."
 MENSAJE_SOLO_REANUDAR_PAUSADO = "Solo se puede reanudar un anuncio pausado."
 MENSAJE_FOTOS_RETIRADO = "No se pueden cambiar las fotos de un anuncio retirado."
 MENSAJE_MAXIMO_FOTOS = "Un anuncio puede tener como máximo 10 fotos."
-
-
-# --- Puntos de enganche de los embeddings (#15, RN-67 a RN-70) -------------------------------
-# La tabla `anuncio_embeddings` todavía no existe: por ahora no hacen nada. El issue #15 les da
-# el cuerpo; no hace falta tocar el resto de este servicio.
-
-
-def borrar_embedding(db: Session, anuncio_id: int) -> None:
-    """RN-68: borra el embedding del anuncio, sin llamar al proveedor.
-
-    Se llama antes de guardar, en la misma transacción que el cambio: al editar un anuncio
-    `aprobado` o `pausado` (T6, T7) y al eliminarlo (T12). #15 borra la fila aquí.
-    """
-
-
-def generar_embedding(db: Session, anuncio: Anuncio) -> None:
-    """RN-68: genera o actualiza el embedding si falta o cambió (RN-69).
-
-    Se llama después de guardar el cambio: al reanudar (T9). Si el proveedor falla, no se
-    revierte nada (RN-70). #15 lo implementa; el admin lo llama al aprobar (T2, #12).
-    """
 
 
 # --- Utilidades ------------------------------------------------------------------------------
