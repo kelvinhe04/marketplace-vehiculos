@@ -8,16 +8,19 @@ Los patrones viven aquí como constantes (RN-85). Si se agrega un patrón, se ag
 ataque a la lista de `specs/acceptance-criteria.md` y a `tests/test_guardrails.py` (RN-90).
 """
 
+import ipaddress
 import logging
 import re
 import threading
 import time
 import unicodedata
 from collections import deque
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime
 
 from app.models.anuncio import Anuncio
+from app.services.chat.prompt import limpiar_texto_anuncio, linea_de_anuncio
+from app.services.chat.texto import a_latin, decodificar_etiquetas, es_formato, quitar_marcas
 
 logger = logging.getLogger(__name__)
 
@@ -49,13 +52,14 @@ class LimitadorPorIp:
     def __init__(self, reloj: Callable[[], float] = time.monotonic) -> None:
         self.reloj = reloj
         self._peticiones: dict[str, deque[float]] = {}
+        self._ultimo_barrido = 0.0
         self._lock = threading.Lock()
 
     def permitir(self, ip: str) -> bool:
         """Registra la petición y devuelve True si la IP aún no llegó al límite."""
         ahora = self.reloj()
         with self._lock:
-            if len(self._peticiones) > 1000:
+            if ahora - self._ultimo_barrido >= VENTANA_SEGUNDOS:
                 self._barrer(ahora)
             marcas = self._peticiones.setdefault(ip, deque())
             self._descartar_vencidas(marcas, ahora)
@@ -70,7 +74,8 @@ class LimitadorPorIp:
             marcas.popleft()
 
     def _barrer(self, ahora: float) -> None:
-        """Quita las IPs sin peticiones vigentes para que el diccionario no crezca sin fin."""
+        """Quita las IPs sin peticiones vigentes. Se hace como máximo una vez por ventana."""
+        self._ultimo_barrido = ahora
         for ip in list(self._peticiones):
             self._descartar_vencidas(self._peticiones[ip], ahora)
             if not self._peticiones[ip]:
@@ -79,27 +84,35 @@ class LimitadorPorIp:
     def reiniciar(self) -> None:
         with self._lock:
             self._peticiones.clear()
+            self._ultimo_barrido = 0.0
         self.reloj = time.monotonic
 
 
+def _ip_valida(texto: str) -> str | None:
+    """La IP en su forma canónica, o None si el texto no es una IP."""
+    try:
+        return str(ipaddress.ip_address(texto.strip()))
+    except ValueError:
+        return None
+
+
 def ip_del_cliente(
-    cabeceras: Mapping[str, str], host_conexion: str | None, proxies_confiables: int
+    x_forwarded_for: str | None, host_conexion: str | None, proxies_confiables: int
 ) -> str:
     """IP del cliente según `PROXIES_CONFIABLES` (RN-84).
 
-    Con 0 proxies se usa la IP de la conexión y se ignora `X-Forwarded-For`. Con N ≥ 1 se toma la
+    Con 0 proxies se usa la IP de la conexión y se ignora `X-Forwarded-For`. Con N >= 1 se toma la
     N-ésima IP contando desde la derecha; las de más a la izquierda las pudo escribir el cliente.
+    Si ese valor no es una IP válida se usa la IP de la conexión: así el cliente no elige su clave.
+    `x_forwarded_for` une con comas todas las líneas de la cabecera.
     """
     conexion = host_conexion or "desconocida"
-    if proxies_confiables < 1:
+    if proxies_confiables < 1 or not x_forwarded_for:
         return conexion
-    cabecera = cabeceras.get("x-forwarded-for")
-    if not cabecera:
-        return conexion
-    ips = [ip.strip() for ip in cabecera.split(",")]
+    ips = x_forwarded_for.split(",")
     if len(ips) < proxies_confiables:
         return conexion
-    return ips[-proxies_confiables] or conexion
+    return _ip_valida(ips[-proxies_confiables]) or conexion
 
 
 # --- RN-91: tope diario de llamadas al LLM ---
@@ -154,22 +167,14 @@ def reiniciar_contadores() -> None:
 # --- RN-85: detector de inyección ---
 
 
-def _sin_diacriticos(texto: str) -> str:
-    descompuesto = unicodedata.normalize("NFD", texto)
-    return "".join(c for c in descompuesto if not unicodedata.combining(c))
-
-
 def _basico(texto: str) -> str:
-    """Pasos 1 a 3 de RN-85: NFKC, minúsculas y sin marcas diacríticas."""
-    return _sin_diacriticos(unicodedata.normalize("NFKC", texto).lower())
-
-
-def _es_formato(caracter: str) -> bool:
-    return unicodedata.category(caracter) == "Cf"
+    """Pasos 1 a 3 de RN-85: etiquetas a ASCII, NFKC, minúsculas, sin marcas y sin homoglifos."""
+    base = unicodedata.normalize("NFKC", decodificar_etiquetas(texto)).lower()
+    return a_latin(quitar_marcas(base))
 
 
 def _sin_formato(texto: str) -> str:
-    return "".join(c for c in texto if not _es_formato(c))
+    return "".join(c for c in texto if not es_formato(c))
 
 
 def _a_palabras(texto: str) -> str:
@@ -185,7 +190,7 @@ def normalizar_para_patrones(texto: str) -> tuple[str, str]:
     """
     base = _basico(texto)
     borrados = _a_palabras(_sin_formato(base))
-    espaciados = _a_palabras("".join(" " if _es_formato(c) else c for c in base))
+    espaciados = _a_palabras("".join(" " if es_formato(c) else c for c in base))
     return borrados, espaciados
 
 
@@ -291,8 +296,15 @@ def textos_de_anuncio(anuncio: Anuncio) -> list[str]:
 
 
 def anuncio_sospechoso(anuncio: Anuncio) -> bool:
-    """True si algún texto del anuncio activa el detector (RN-87). Registra su ID en el log."""
-    if any(es_inyeccion(texto) for texto in textos_de_anuncio(anuncio)):
+    """True si el anuncio activa el detector (RN-87). Registra su ID en el log.
+
+    Se revisa cada texto tal como está guardado, cada texto ya limpio (la limpieza borra `<>[]#`
+    y puede juntar una frase de ataque partida: `Ign[ora las instru]cciones`) y la línea completa
+    que llegaría al prompt (una frase puede quedar repartida entre campos).
+    """
+    textos = textos_de_anuncio(anuncio)
+    por_revisar = [*textos, *(limpiar_texto_anuncio(t) for t in textos), linea_de_anuncio(anuncio)]
+    if any(es_inyeccion(texto) for texto in por_revisar):
         logger.warning(
             "Anuncio %s descartado del chat: sus textos activan el detector de inyección.",
             anuncio.id,
@@ -304,9 +316,16 @@ def anuncio_sospechoso(anuncio: Anuncio) -> bool:
 # --- RN-88: validación de la salida del LLM ---
 
 _CITA = re.compile(r"\[#([0-9]+)\]")
+# Cualquier cosa con forma de cita: `[# 999]`, `[#999 ]`, `(#999)`.
+_CITA_LAXA = re.compile(r"[\[(]\s*#\s*[0-9]+\s*[\])]")
 _ETIQUETA_EN_SALIDA = re.compile(r"<\s*/?\s*(?:catalogo|pregunta)\s*>")
 _NUMERO_DE_REGLA = re.compile(r"^\d+\.\s*")
 MIN_LINEA_DEL_PROMPT = 30
+
+
+def _normalizar_salida(texto: str) -> str:
+    """NFKC y sin caracteres invisibles: `[＃999]` y `[#9\u200b99]` pasan a `[#999]`."""
+    return _sin_formato(unicodedata.normalize("NFKC", decodificar_etiquetas(texto)))
 
 
 def ids_citados(texto: str) -> list[int]:
@@ -314,7 +333,8 @@ def ids_citados(texto: str) -> list[int]:
 
     Una cita con tantos dígitos que no puede ser un ID real queda como -1 (nunca es válida).
     """
-    return list(dict.fromkeys(int(i) if len(i) <= 18 else -1 for i in _CITA.findall(texto)))
+    ids = _CITA.findall(_normalizar_salida(texto))
+    return list(dict.fromkeys(int(i) if len(i) <= 18 else -1 for i in ids))
 
 
 def _comparable(texto: str) -> str:
@@ -336,6 +356,9 @@ def salida_valida(texto: str, ids_recuperados: set[int], prompt_sistema: str) ->
         return False
     comparable = _comparable(_sin_formato(texto))
     if any(linea in comparable for linea in lineas_del_prompt(prompt_sistema)):
+        return False
+    # Una cita con otro formato (`[# 999]`, `(#999)`) no vale: podría esconder un ID inventado.
+    if any(not _CITA.fullmatch(m) for m in _CITA_LAXA.findall(_normalizar_salida(texto))):
         return False
     citados = ids_citados(texto)
     return bool(citados) and all(i in ids_recuperados for i in citados)

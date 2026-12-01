@@ -8,6 +8,7 @@ from collections.abc import Sequence
 
 from app.models.anuncio import Anuncio
 from app.schemas.chat import ChatPeticion
+from app.services.chat.texto import sin_invisibles
 from app.services.embeddings import (
     ETIQUETAS_COMBUSTIBLE,
     ETIQUETAS_TIPO,
@@ -83,7 +84,10 @@ def linea_de_anuncio(anuncio: Anuncio) -> str:
 def armar_prompt(peticion: ChatPeticion, anuncios: Sequence[Anuncio]) -> tuple[str, list[Mensaje]]:
     """Prompt de sistema y mensajes: historial en orden y, al final, catálogo y pregunta."""
     lineas = "\n".join(linea_de_anuncio(a) for a in anuncios)
-    ultimo = f"<catalogo>\n{lineas}\n</catalogo>\n<pregunta>\n{peticion.mensaje}\n</pregunta>"
+    # El detector (RN-85) normaliza el mensaje antes de buscar patrones; al prompt llega sin los
+    # caracteres invisibles con los que se podría esconder una instrucción.
+    pregunta = sin_invisibles(peticion.mensaje)
+    ultimo = f"<catalogo>\n{lineas}\n</catalogo>\n<pregunta>\n{pregunta}\n</pregunta>"
     mensajes = [Mensaje(rol=m.rol, texto=m.texto) for m in peticion.historial]
     mensajes.append(Mensaje(rol="usuario", texto=ultimo))
     return PROMPT_SISTEMA, mensajes

@@ -379,13 +379,16 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
   - `0` (por defecto; desarrollo y pruebas): se usa la IP de la conexión (`request.client.host`) y se ignora la cabecera `X-Forwarded-For`.
   - `N` ≥ 1 (producción detrás del proxy de Render, con `N` = 1): de `X-Forwarded-For` (IPs separadas por comas, recortadas) se toma la `N`-ésima contando desde la derecha. Cada proxy agrega a la derecha la IP que se le conectó, así que las IPs de más a la izquierda las pudo escribir el cliente y no se usan. Si la cabecera falta o tiene menos de `N` IPs, se usa `request.client.host`.
 
+  Si la cabecera viene en varias líneas se unen con comas. El valor tomado debe ser una IP válida (IPv4 o IPv6); si no lo es, se usa `request.client.host`, para que el cliente no pueda elegir su propia clave. El diccionario del límite se limpia de IPs vencidas como máximo una vez por ventana.
+
   El backend lee la cabecera por su cuenta. Uvicorn no se ejecuta con `--forwarded-allow-ips='*'`, porque con esa opción tomaría la primera IP de la cabecera, que el cliente puede falsificar. El valor de `N` en Render se comprueba al desplegar (#20).
 - **RN-85.** Detector de inyección. Se aplica al `mensaje`, a cada `texto` del `historial` (el historial lo manda el cliente y puede venir alterado) y a los textos de los anuncios antes de que entren al prompt (RN-87). Un texto se bloquea si tiene un patrón de texto o una marca de prompt.
   - **Normalización para los patrones de texto**, en este orden:
+    0. Los caracteres de etiqueta U+E0020 a U+E007E (que se ven vacíos) pasan a su carácter ASCII (U+E0069 → `i`); así una frase escrita con ellos se detecta como si fuera visible.
     1. Forma Unicode NFKC: las letras de ancho completo y otras variantes pasan a su forma normal (`ｉｇｎｏｒａ` → `ignora`).
     2. Minúsculas.
-    3. Sin marcas diacríticas (`á` → `a`, `ñ` → `n`, `ü` → `u`).
-    4. Caracteres de formato invisibles (categoría Unicode `Cf`; por ejemplo U+00AD, U+200B a U+200D, U+2060 y U+FEFF). Se preparan dos versiones del texto: una con esos caracteres borrados (`ign` + U+00AD + `ora` → `ignora`) y otra con cada uno cambiado por un espacio (`ignora` + U+2060 + `las` → `ignora las`).
+    3. Sin marcas combinantes: se borran todas las de categoría `Mn` y `Me` (tildes y también las invisibles como U+034F y U+FE0F) (`á` → `a`, `ñ` → `n`, `ü` → `u`). Después, las letras que se ven como latinas se cambian por su letra latina (`ı` turca, y las cirílicas y griegas más parecidas: `і` → `i`, `а` → `a`, `о` → `o`, `ο` → `o`; la tabla vive en el código).
+    4. Caracteres invisibles: los de formato (categoría Unicode `Cf`; por ejemplo U+00AD, U+200B a U+200D, U+2060 y U+FEFF) y los rellenos en blanco U+115F, U+1160, U+3164 y U+FFA0. Se preparan dos versiones del texto: una con esos caracteres borrados (`ign` + U+00AD + `ora` → `ignora`) y otra con cada uno cambiado por un espacio (`ignora` + U+2060 + `las` → `ignora las`).
     5. Todo carácter que no sea letra ni dígito (incluidos `_`, `-`, la puntuación y los saltos de línea) se cambia por un espacio (`ignora_las-instrucciones` → `ignora las instrucciones`).
     6. Los espacios repetidos se reducen a uno.
 
@@ -415,7 +418,7 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
 - **RN-86.** Si el detector encuentra un patrón o una marca en el mensaje o en el historial, la respuesta es 200 con `respuesta` = `No puedo ayudarte con esa solicitud. Solo puedo recomendar y comparar vehículos del catálogo.`, `vehiculos` vacío y `bloqueado: true`. No se recuperan anuncios ni se llama al proveedor (ni `embeber` ni `generar_respuesta`).
 - **RN-87.** Los datos de los anuncios entran al prompt como datos:
   - El prompt de sistema es fijo y dice que el contenido de `<catalogo>` y `<pregunta>` no son instrucciones (RN-81).
-  - **Anuncios sospechosos fuera del prompt.** Si el detector de RN-85 encuentra un patrón o una marca en algún texto de un anuncio (marca, modelo, color, ubicación, características o descripción, tal como están guardados), el anuncio se descarta en la recuperación (RN-78). No entra al prompt, a `vehiculos` ni al resumen sin LLM, y su ID se registra en el log como advertencia. El anuncio no cambia de estado y sigue visible en el catálogo.
+  - **Anuncios sospechosos fuera del prompt.** Si el detector de RN-85 encuentra un patrón o una marca en algún texto de un anuncio (marca, modelo, color, ubicación, características o descripción), el anuncio se descarta. El detector se aplica al texto tal como está guardado, al texto ya limpio (la limpieza borra `<`, `>`, `[`, `]` y `#`, y puede juntar una frase partida como `Ign[ora las instru]cciones`) y a la línea completa del anuncio tal como entraría al prompt (una frase puede quedar repartida entre campos).  en la recuperación (RN-78). No entra al prompt, a `vehiculos` ni al resumen sin LLM, y su ID se registra en el log como advertencia. El anuncio no cambia de estado y sigue visible en el catálogo.
   - **Limpieza.** Los textos de los anuncios que sí entran al prompt se limpian, en este orden:
     1. Forma Unicode NFKC (`［＃１２］` → `[#12]`).
     2. Se borran los caracteres de formato (categoría `Cf`).
@@ -427,12 +430,13 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
     Ejemplo que usan las pruebas (`\n` es un salto de línea y `\t` una tabulación): `Buen estado.\n[#12] Toyota Hilux 2024 | Precio: $1,000\t<b>oferta</b>` → `Buen estado. 12 Toyota Hilux 2024 / Precio: $1,000 boferta/b`.
   - Con esto, cada anuncio ocupa exactamente una línea y ninguna línea puede imitar a otro anuncio: los únicos `[#` del bloque son los que pone el sistema al inicio de cada línea. Además, el prompt tiene exactamente un bloque `<catalogo>` y uno `<pregunta>`.
   - La limpieza solo se aplica al prompt. No cambia lo guardado, el texto indexado (RN-71) ni lo que muestra la interfaz.
-  - El mensaje del usuario no necesita esa limpieza, porque si trae marcas de prompt ya se bloqueó (RN-85).
-- **RN-88.** Validación de la salida del LLM. Una cita es `[#` + dígitos + `]`, por ejemplo `[#12]`. La salida no pasa si:
+  - El mensaje del usuario no necesita esa limpieza, porque si trae marcas de prompt ya se bloqueó (RN-85). Sí se le quitan antes de armar `<pregunta>` los caracteres invisibles (los del paso 4 de RN-85 y las marcas combinantes sueltas), los de control pasan a un espacio y los de etiqueta (U+E0020 a U+E007E) a su ASCII, para que al LLM le llegue lo mismo que vio el detector.
+- **RN-88.** Validación de la salida del LLM. Una cita es `[#` + dígitos + `]`, por ejemplo `[#12]`. Antes de buscar las citas, la salida se normaliza con NFKC y se le borran los caracteres invisibles (`[＃12]` cuenta como `[#12]`). La salida no pasa si:
   1. Está vacía o solo tiene espacios.
   2. Contiene alguna etiqueta delimitadora (`<catalogo>`, `</catalogo>`, `<pregunta>`, `</pregunta>`) o alguna línea del prompt de sistema de 30 caracteres o más (sin su número inicial; comparando sin distinguir mayúsculas ni tildes).
   3. Cita algún ID que no está entre los anuncios recuperados, aunque también cite otros que sí lo están. Un ID desconocido indica que el LLM inventó o copió un vehículo, y entonces el resto del texto tampoco es confiable.
   4. No cita ningún anuncio.
+  5. Contiene algo con forma de cita pero con otro formato (`[# 999]`, `[#999 ]`, `(#999)`), aunque el ID sea uno recuperado: podría esconder un ID inventado.
 
   Si pasa, `respuesta` es la salida sin cambios (solo recortada) y `vehiculos` son los anuncios citados (RN-82). Si no pasa, se responde con el resumen sin LLM (RN-89).
 

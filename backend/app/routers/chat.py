@@ -29,7 +29,8 @@ def chat(
     """Recomienda y compara vehículos usando solo anuncios públicos del catálogo."""
     # El límite por IP se aplica con el cuerpo ya validado (RN-75) y antes de todo lo demás.
     ip = guardrails.ip_del_cliente(
-        request.headers,
+        # Un proxy puede agregar su IP en una línea de cabecera aparte: se unen todas.
+        ",".join(request.headers.getlist("x-forwarded-for")),
         request.client.host if request.client else None,
         settings.proxies_confiables,
     )
