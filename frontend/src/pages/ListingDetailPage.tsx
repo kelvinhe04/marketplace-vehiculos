@@ -110,7 +110,7 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
 
   return (
     <div>
-      <div className="overflow-hidden rounded-xl border border-asfalto-200 bg-asfalto-100">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-card">
         <img
           src={urlFoto(fotos[elegida].url)}
           alt={`${titulo}, foto ${elegida + 1} de ${fotos.length}`}

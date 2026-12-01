@@ -19,12 +19,12 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
   ].join(' · ')
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-xl border border-asfalto-200 bg-white shadow-card transition-colors hover:border-asfalto-400">
+    <li className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-card transition-shadow duration-200 hover:shadow-lg hover:shadow-asfalto-900/10">
       <Link
         to={`/anuncios/${anuncio.id}`}
         className="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
       >
-        <div className="relative aspect-[4/3] bg-asfalto-100">
+        <div className="relative aspect-[4/3] bg-white">
           {anuncio.foto_portada ? (
             <img
               src={urlFoto(anuncio.foto_portada)}

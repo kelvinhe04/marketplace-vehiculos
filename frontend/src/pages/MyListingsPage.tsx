@@ -143,7 +143,7 @@ function FilaAnuncio({ anuncio, onCambio, onEliminado }: FilaAnuncioProps) {
 
   return (
     <li className="flex flex-col gap-4 rounded-xl border border-asfalto-200 bg-white p-4 shadow-card sm:flex-row">
-      <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-asfalto-100 sm:w-48">
+      <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-white sm:w-48">
         {anuncio.foto_portada ? (
           <img
             src={urlFoto(anuncio.foto_portada)}
