@@ -98,3 +98,73 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      # Base propia de las pruebas E2E (el nombre debe terminar en _e2e).
+      E2E_DATABASE_URL: postgresql+psycopg://marketplace:marketplace@localhost:5432/marketplace_e2e
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: marketplace
+          POSTGRES_PASSWORD: marketplace
+          POSTGRES_DB: marketplace_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U marketplace -d marketplace_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # uv lee la versión de Python de backend/.python-version.
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias del backend
+        working-directory: backend
+        run: uv sync --locked
+
+      - name: Instalar dependencias del frontend
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Clave aleatoria en cada ejecución (CA-6.14); la leen la preparación de la base y el backend.
+      - name: Generar JWT_SECRET de prueba
+        run: echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+
+      # Prepara la base (migraciones, semilla y reindexación con LLM_PROVIDER=fake), levanta el
+      # backend y Vite, y corre los 5 flujos.
+      - name: Pruebas E2E (Playwright)
+        run: npm run e2e
+
+      # Solo si un flujo falla: capturas y traces (CA-19.6).
+      - name: Subir capturas y traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-resultados
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
