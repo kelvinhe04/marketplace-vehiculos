@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { cx } from '../lib/cx'
+import { BarraComparar } from './anuncios/BarraComparar'
 import { buttonClasses } from './ui/buttonStyles'
 import { CarIcon, PlusIcon } from './ui/icons'
 
@@ -231,6 +232,7 @@ export function Layout() {
           </p>
         </div>
       </footer>
+      <BarraComparar />
     </div>
   )
 }
