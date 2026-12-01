@@ -96,6 +96,12 @@ export interface PerfilVendedor {
   anuncios: AnuncioResumen[]
 }
 
+/** Anuncio en el comparador (`AnuncioComparado`): el resumen más color y características. */
+export interface AnuncioComparado extends AnuncioResumen {
+  color: string
+  caracteristicas: string[]
+}
+
 export interface Pagina<T> {
   items: T[]
   total: number

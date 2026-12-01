@@ -4,6 +4,7 @@ import { COMBUSTIBLES, TRANSMISIONES, tituloAnuncio } from '../../lib/anuncios'
 import { urlFoto } from '../../lib/fotos'
 import { formatearKm, formatearPrecio } from '../../lib/formato'
 import { CarIcon } from '../ui/icons'
+import { BotonComparar } from './BotonComparar'
 import { Placa } from './Placa'
 
 const etiqueta = (lista: ReadonlyArray<{ value: string; label: string }>, valor: string) =>
@@ -18,10 +19,10 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
   ].join(' · ')
 
   return (
-    <li>
+    <li className="flex flex-col overflow-hidden rounded-xl border border-asfalto-200 bg-white shadow-card transition-colors hover:border-asfalto-400">
       <Link
         to={`/anuncios/${anuncio.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-xl border border-asfalto-200 bg-white shadow-card transition-colors hover:border-asfalto-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
+        className="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
       >
         <div className="relative aspect-[4/3] bg-asfalto-100">
           {anuncio.foto_portada ? (
@@ -54,6 +55,7 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
           <p className="text-sm text-asfalto-500">{anuncio.ubicacion}</p>
         </div>
       </Link>
+      <BotonComparar id={anuncio.id} className="px-4 pb-4" />
     </li>
   )
 }
