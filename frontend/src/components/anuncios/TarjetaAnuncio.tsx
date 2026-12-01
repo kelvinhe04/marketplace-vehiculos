@@ -19,12 +19,12 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
   ].join(' · ')
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-xl border border-asfalto-200 bg-white shadow-card transition-colors hover:border-asfalto-400">
+    <li className="relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-card transition-shadow duration-200 hover:shadow-lg hover:shadow-asfalto-900/10">
       <Link
         to={`/anuncios/${anuncio.id}`}
         className="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
       >
-        <div className="relative aspect-[4/3] bg-asfalto-100">
+        <div className="relative aspect-[3/2] bg-white">
           {anuncio.foto_portada ? (
             <img
               src={urlFoto(anuncio.foto_portada)}
@@ -48,14 +48,14 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
           <h3 className="text-xl leading-tight font-semibold text-asfalto-900 group-hover:text-selva-700">
             {tituloAnuncio(anuncio)}
           </h3>
-          <p className="numeros-tabulares font-display text-3xl font-bold text-asfalto-900">
+          <p className="numeros-tabulares font-display text-4xl font-bold text-asfalto-900">
             {formatearPrecio(anuncio.precio)}
           </p>
           <p className="mt-1 text-sm text-asfalto-600">{ficha}</p>
           <p className="text-sm text-asfalto-500">{anuncio.ubicacion}</p>
         </div>
       </Link>
-      <BotonComparar id={anuncio.id} className="px-4 pb-4" />
+      <BotonComparar id={anuncio.id} etiqueta className="absolute top-3 right-3 flex flex-col items-end" />
     </li>
   )
 }

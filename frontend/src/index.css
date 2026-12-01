@@ -65,15 +65,6 @@
 }
 
 @layer utilities {
-  /* Línea central de calzada: la firma visual del sitio, solo en encabezado y pie. */
-  .linea-calzada {
-    background-image: repeating-linear-gradient(
-      90deg,
-      var(--color-senal-400) 0 22px,
-      transparent 22px 40px
-    );
-  }
-
   .numeros-tabulares {
     font-variant-numeric: tabular-nums lining-nums;
   }

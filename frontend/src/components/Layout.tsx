@@ -193,7 +193,6 @@ export function Layout() {
       </main>
 
       <footer className="mt-8 bg-asfalto-900 text-asfalto-300">
-        <div aria-hidden="true" className="linea-calzada h-[3px]" />
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <Marca />

@@ -12,7 +12,6 @@ export function AuthLayout({ titulo, children }: { titulo: string; children: Rea
   return (
     <section className="mx-auto grid w-full max-w-5xl overflow-hidden rounded-xl border border-asfalto-200 bg-white shadow-card lg:grid-cols-[5fr_6fr]">
       <aside className="relative hidden flex-col justify-between gap-10 bg-asfalto-900 p-10 text-white lg:flex">
-        <div aria-hidden="true" className="linea-calzada absolute inset-x-0 top-0 h-[3px]" />
         <p className="font-display text-5xl leading-[0.95] font-bold tracking-normal">
           {titulo}
         </p>
