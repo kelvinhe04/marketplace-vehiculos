@@ -63,10 +63,17 @@ describe('CA-6.25 token expirado durante el uso', () => {
 
   it('CA-6.25 después del aviso se puede iniciar sesión de nuevo y volver a la página donde estaba', async () => {
     localStorage.setItem(TOKEN, 'tok-5')
+    // «Mis anuncios» también llama a /me/anuncios: responde 401 hasta que se inicia sesión de nuevo.
+    let expirada = true
+    const login = conSesion('vendedor', 'tok-nuevo')
     simularApi({
       'GET /auth/me': () => json(usuario('vendedor')),
-      'GET /me/anuncios': () => json({ detail: 'Sesión inválida o expirada.' }, 401),
-      'POST /auth/login': conSesion('vendedor', 'tok-nuevo'),
+      'GET /me/anuncios': () =>
+        expirada ? json({ detail: 'Sesión inválida o expirada.' }, 401) : json([]),
+      'POST /auth/login': () => {
+        expirada = false
+        return login()
+      },
     })
     const router = renderAt('/mis-anuncios')
     await within(menuPrincipal()).findByText('Ana Castillo')

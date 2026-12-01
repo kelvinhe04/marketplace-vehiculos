@@ -77,6 +77,31 @@ export interface AnuncioResumen {
   foto_portada: string | null
 }
 
+/** `AnuncioGestion` de `specs/api.md`: una fila de "Mis anuncios". */
+export interface AnuncioGestion extends AnuncioResumen {
+  estado: EstadoAnuncio
+  motivo_rechazo: string | null
+  creado_en: string
+  actualizado_en: string
+  aprobado_en: string | null
+}
+
+/** `PerfilVendedor` de `specs/api.md`. */
+export interface PerfilVendedor {
+  id: number
+  nombre: string
+  telefono: string
+  email: string
+  creado_en: string
+  anuncios: AnuncioResumen[]
+}
+
+/** Anuncio en el comparador (`AnuncioComparado`): el resumen más color y características. */
+export interface AnuncioComparado extends AnuncioResumen {
+  color: string
+  caracteristicas: string[]
+}
+
 export interface Pagina<T> {
   items: T[]
   total: number

@@ -12,9 +12,14 @@ from fastapi import APIRouter, Depends, File, Path, Query, Response, UploadFile,
 from app.core.deps import SesionDb, get_current_user_optional, require_roles
 from app.models.usuario import Usuario
 from app.schemas.anuncio import AnuncioDetalle, AnuncioEntrada, FotoRespuesta
-from app.schemas.catalogo import FiltrosCatalogo, OpcionesCatalogo, PaginaAnuncios
+from app.schemas.catalogo import (
+    AnuncioComparado,
+    FiltrosCatalogo,
+    OpcionesCatalogo,
+    PaginaAnuncios,
+)
 from app.services import anuncios as servicio
-from app.services import catalogo
+from app.services import catalogo, comparador
 from app.services.almacenamiento import Almacenamiento, crear_almacenamiento
 
 router = APIRouter(prefix="/anuncios", tags=["anuncios"])
@@ -40,6 +45,12 @@ def listar(filtros: Annotated[FiltrosCatalogo, Query()], db: SesionDb):
 def opciones(db: SesionDb):
     """Valores para llenar los filtros del catálogo (RN-41)."""
     return catalogo.obtener_opciones(db)
+
+
+@router.get("/comparar", response_model=list[AnuncioComparado])
+def comparar(db: SesionDb, ids: Annotated[str | None, Query()] = None):
+    """Compara de 2 a 3 anuncios públicos, en el orden de `ids` (RN-45). Es público."""
+    return comparador.comparar(db, comparador.interpretar_ids(ids))
 
 
 @router.get("/{id}", response_model=AnuncioDetalle)
