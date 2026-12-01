@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import { obtenerAnuncio } from '../api/anuncios'
 import { ApiError } from '../api/client'
 import type { AnuncioDetalle } from '../api/types'
+import { BotonComparar } from '../components/anuncios/BotonComparar'
 import { Placa } from '../components/anuncios/Placa'
 import { Aviso } from '../components/ui/Aviso'
 import { buttonClasses } from '../components/ui/buttonStyles'
@@ -184,6 +185,8 @@ function Detalle({ anuncio }: { anuncio: AnuncioDetalle }) {
               {formatearPrecio(anuncio.precio)}
             </p>
           </header>
+
+          {anuncio.estado === 'aprobado' && <BotonComparar id={anuncio.id} />}
 
           <section
             aria-labelledby="contacto"

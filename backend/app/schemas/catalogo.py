@@ -91,3 +91,10 @@ class OpcionesCatalogo(BaseModel):
     combustibles: list[str] = COMBUSTIBLES
     condiciones: list[str] = CONDICIONES
     ordenes: list[str] = ORDENES
+
+
+class AnuncioComparado(AnuncioResumen):
+    """Esquema `AnuncioComparado` de la API (comparador, #10)."""
+
+    color: str
+    caracteristicas: list[str]
