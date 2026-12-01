@@ -185,7 +185,7 @@ function Tabla({
                     <img
                       src={urlFoto(anuncio.foto_portada)}
                       alt=""
-                      className="size-full object-cover"
+                      className="size-full object-contain"
                     />
                   ) : (
                     <div
@@ -198,7 +198,7 @@ function Tabla({
                 </div>
                 <Link
                   to={`/anuncios/${anuncio.id}`}
-                  className="mt-3 block rounded font-display text-xl leading-tight font-semibold text-selva-700 underline underline-offset-2 hover:text-selva-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
+                  className="mt-3 block rounded font-display text-xl leading-tight font-semibold text-selva-700 hover:text-selva-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
                 >
                   {tituloAnuncio(anuncio)}
                 </Link>
