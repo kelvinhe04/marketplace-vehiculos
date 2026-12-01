@@ -24,6 +24,7 @@ get_settings.cache_clear()
 from app import models  # noqa: E402, F401  (registra los modelos en Base.metadata)
 from app.db import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
+from app.services.chat.guardrails import reiniciar_contadores  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -58,6 +59,14 @@ def db(engine: Engine) -> Iterator[Session]:
         session.close()
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture(autouse=True)
+def reiniciar_guardrails() -> Iterator[None]:
+    """El límite por IP y el tope diario viven en memoria: cada prueba parte de cero (RN-84)."""
+    reiniciar_contadores()
+    yield
+    reiniciar_contadores()
 
 
 @pytest.fixture

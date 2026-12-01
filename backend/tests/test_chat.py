@@ -533,7 +533,7 @@ def test_ca_16_13_vehiculos_son_los_citados_en_orden_y_sin_repetir(
     assert r.json()["respuesta"] == f"Mira el [#{c.id}], luego el [#{a.id}] y otra vez [#{c.id}]."
 
 
-def test_citar_un_id_no_recuperado_no_agrega_vehiculos(
+def test_citar_un_id_no_recuperado_da_el_resumen_sin_llm(
     client: TestClient, db: Session, vendedor: Usuario
 ) -> None:
     a = _anuncio(db, vendedor)
@@ -543,6 +543,8 @@ def test_citar_un_id_no_recuperado_no_agrega_vehiculos(
 
     r = _chat(client)
 
+    assert "[#99999]" not in r.json()["respuesta"]
+    assert r.json()["respuesta"].splitlines()[1].startswith(f"- [#{a.id}] ")
     assert [v["id"] for v in r.json()["vehiculos"]] == [a.id]
 
 
