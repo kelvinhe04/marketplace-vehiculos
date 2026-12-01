@@ -35,14 +35,15 @@ class Settings(BaseSettings):
     jwt_expires_minutes: int = 480
 
     # LLM del chatbot
-    llm_provider: Literal["ollama", "gemini", "groq", "fake"] = "fake"
+    llm_provider: Literal["gemini", "ollama", "groq", "fake"] = "ollama"
     gemini_api_key: str = ""
     gemini_chat_model: str = "gemini-2.5-flash"
     gemini_embedding_model: str = "gemini-embedding-001"
     groq_api_key: str = ""
-    groq_chat_model: str = ""
+    groq_chat_model: str = "llama-3.3-70b-versatile"
     ollama_base_url: str = "http://localhost:11434"
-    ollama_chat_model: str = ""
+    ollama_chat_model: str = "llama3.2"
+    ollama_embedding_model: str = "nomic-embed-text"
 
     # Imágenes (si está vacío, las fotos se guardan en backend/uploads/)
     cloudinary_url: str = ""
