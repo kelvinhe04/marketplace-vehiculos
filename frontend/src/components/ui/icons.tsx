@@ -34,6 +34,30 @@ export function CarIcon({ className }: IconProps) {
   )
 }
 
+export function ChatIcon({ className }: IconProps) {
+  return (
+    <Icono className={className}>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z" />
+    </Icono>
+  )
+}
+
+export function CloseIcon({ className }: IconProps) {
+  return (
+    <Icono className={className}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </Icono>
+  )
+}
+
+export function SendIcon({ className }: IconProps) {
+  return (
+    <Icono className={className}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Icono>
+  )
+}
+
 export function PlusIcon({ className }: IconProps) {
   return (
     <Icono className={className}>

@@ -96,6 +96,19 @@ export interface PerfilVendedor {
   anuncios: AnuncioResumen[]
 }
 
+/** Un mensaje del `historial` que se envía a `POST /api/chat`. */
+export interface MensajeHistorial {
+  rol: 'usuario' | 'asistente'
+  texto: string
+}
+
+/** Respuesta de `POST /api/chat` (`specs/api.md`, #16). */
+export interface RespuestaChat {
+  respuesta: string
+  vehiculos: AnuncioResumen[]
+  bloqueado: boolean
+}
+
 /** Anuncio en el comparador (`AnuncioComparado`): el resumen más color y características. */
 export interface AnuncioComparado extends AnuncioResumen {
   color: string

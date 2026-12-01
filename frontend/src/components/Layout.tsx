@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { cx } from '../lib/cx'
 import { BarraComparar } from './anuncios/BarraComparar'
+import { ChatWidget } from './chat/ChatWidget'
 import { buttonClasses } from './ui/buttonStyles'
 import { CarIcon, PlusIcon } from './ui/icons'
 
@@ -231,6 +232,7 @@ export function Layout() {
         </div>
       </footer>
       <BarraComparar />
+      <ChatWidget />
     </div>
   )
 }
