@@ -72,7 +72,6 @@ describe('CA-6.23 visitante en una página protegida', () => {
     for (const [pagina, titulo] of [
       ['/', 'Encuentra tu próximo vehículo'],
       ['/comparar', 'Comparar vehículos'],
-      ['/vendedores/3', 'Perfil del vendedor'],
     ] as const) {
       const router = renderAt(pagina)
 

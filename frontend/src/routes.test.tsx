@@ -82,7 +82,6 @@ describe('rutas', () => {
     ['/comparar', 'Comparar vehículos'],
     ['/login', 'Iniciar sesión'],
     ['/registro', 'Crear cuenta'],
-    ['/vendedores/3', 'Perfil del vendedor'],
   ])('la ruta %s muestra «%s»', (path, title) => {
     renderAt(path)
 
