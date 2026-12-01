@@ -16,7 +16,8 @@ Proyecto final de **Tópicos Especiales II** (UTP, FISC, grupo 1GS-242, II semes
 | Backend | FastAPI (Python 3.11), SQLAlchemy, Alembic |
 | Base de datos | PostgreSQL + pgvector |
 | Imágenes | Cloudinary |
-| LLM del chatbot | Intercambiable: Gemini API, Ollama (local) o Groq |
+| LLM del chatbot | Intercambiable con `LLM_PROVIDER`: Gemini API, Ollama (local), Groq o `fake` (pruebas); embeddings en pgvector |
+| Pruebas | pytest, Vitest + Testing Library y Playwright (E2E) |
 | CI | GitHub Actions |
 
 ## Cómo se desarrolla
@@ -34,6 +35,7 @@ El proyecto sigue **ODD → SDD → desarrollo con un equipo de agentes de IA**:
 |---|---|
 | [`specs/outcome.md`](specs/outcome.md) | Problema, outcomes, alcance y criterios de éxito |
 | [`specs/architecture.md`](specs/architecture.md) | Diagrama y decisiones de arquitectura |
+| [`specs/data-model.md`](specs/data-model.md), [`specs/business-rules.md`](specs/business-rules.md), [`specs/api.md`](specs/api.md), [`specs/acceptance-criteria.md`](specs/acceptance-criteria.md) | Modelo de datos, reglas de negocio, contrato de la API y criterios de aceptación |
 | [`specs/agents.md`](specs/agents.md) | Equipo de agentes, roles y flujo |
 | [`specs/ai-log.md`](specs/ai-log.md) | AI Development Log |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historial de cambios |
@@ -43,9 +45,51 @@ El proyecto sigue **ODD → SDD → desarrollo con un equipo de agentes de IA**:
 
 Requisitos: Docker, Python 3.11 con [uv](https://docs.astral.sh/uv/) y Node.js 20 o superior.
 
+### 1. Variables de entorno y base de datos
+
 ```bash
-cp .env.example .env          # y llenar los valores
+cp .env.example .env          # y llenar los valores (el archivo .env nunca se sube)
 docker compose up -d db       # PostgreSQL + pgvector en el puerto 5434
 ```
 
-Las instrucciones del backend y del frontend se agregan con los issues #2 y #3.
+Variables que debes definir en `.env` (la lista completa y sus valores por defecto están en [`.env.example`](.env.example)):
+
+| Variable | Para qué sirve |
+|---|---|
+| `JWT_SECRET` | Obligatoria: sin ella el backend no arranca. Genera una con `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
+| `SEED_PASSWORD` y `SEED_ADMIN_PASSWORD` | Contraseñas de las cuentas de demo y del admin (8 a 128 caracteres, distintas entre sí). Solo las usa el script de datos semilla |
+| `LLM_PROVIDER` | Proveedor del chatbot: `ollama` (por defecto, para desarrollo local), `gemini` (necesita `GEMINI_API_KEY`), `groq` (necesita `GROQ_API_KEY`; sus embeddings van por Gemini) o `fake` (sin red, para pruebas y CI) |
+| `LLM_MAX_LLAMADAS_DIA` | Tope diario opcional de llamadas al LLM; vacío = sin tope |
+| `PROXIES_CONFIABLES` | Proxies delante del backend para leer la IP real en el límite del chat (0 en local) |
+| `CLOUDINARY_URL` | Opcional: si está vacía, las fotos se guardan en `backend/uploads/` |
+
+### 2. Backend
+
+```bash
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run python -m app.scripts.seed          # datos de demo: 5 usuarios y 30 anuncios (se puede repetir)
+uv run python -m app.scripts.reindexar     # embeddings del catálogo para el chat (se puede repetir)
+uv run uvicorn app.main:app --reload       # http://localhost:8000/docs
+```
+
+Las cuentas de demo son `admin@example.com`, `vendedor1@example.com`, `vendedor2@example.com`, `vendedor3@example.com` y `comprador@example.com`; los vendedores y el comprador usan `SEED_PASSWORD` y el admin usa `SEED_ADMIN_PASSWORD`. Corre `reindexar` después de cargar la semilla y cada vez que cambies de `LLM_PROVIDER`: sin embeddings el chat sigue funcionando, pero ordena por los anuncios más recientes en lugar de por similitud.
+
+### 3. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev                                # http://localhost:5173
+```
+
+### Pruebas
+
+```bash
+cd backend  && uv run ruff check . && uv run pytest   # lint y pruebas del backend (base marketplace_test)
+cd frontend && npm run lint && npm test               # lint y pruebas del frontend
+cd frontend && npm run e2e                             # pruebas E2E con Playwright
+```
+
+`npm run e2e` usa una base aparte (`marketplace_e2e`, configurable con `E2E_DATABASE_URL`; su nombre debe terminar en `_e2e`). Antes de correr los 5 flujos crea la base si falta, aplica las migraciones, carga la semilla y reindexa, todo con `LLM_PROVIDER=fake`, y levanta el backend y Vite. La primera vez instala el navegador con `npx playwright install chromium`. Con el CI, cada Pull Request corre el lint y las pruebas del backend y del frontend, y las E2E.
