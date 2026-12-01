@@ -1,9 +1,9 @@
 """Armado del prompt del chat (#16, RN-81).
 
-Funciones separadas del flujo para que #17 pueda reemplazar la limpieza de los textos de los
-anuncios (RN-87) o validar el prompt sin tocar el resto.
+Los textos de los anuncios se limpian antes de entrar al prompt (RN-87, #17).
 """
 
+import unicodedata
 from collections.abc import Sequence
 
 from app.models.anuncio import Anuncio
@@ -38,13 +38,24 @@ PROMPT_SISTEMA = "\n".join(
 )
 
 
-def limpiar_texto_anuncio(texto: str) -> str:
-    """Deja el texto de un anuncio en una sola línea.
+# U+2028 y U+2029 (separadores de línea y de párrafo).
+_SEPARADORES_DE_LINEA = "\u2028\u2029"
+_CARACTERES_QUITADOS = str.maketrans("", "", "<>[]#")
 
-    Es lo mínimo para que cada anuncio ocupe una línea del catálogo. La limpieza completa de
-    RN-87 (NFKC, caracteres de formato y de control, `<`, `>`, `[`, `]`, `#` y `|`) es del
-    issue #17 y reemplaza esta función.
+
+def limpiar_texto_anuncio(texto: str) -> str:
+    """Limpia un texto de anuncio para que entre al prompt como dato (RN-87).
+
+    Así cada anuncio ocupa una sola línea y ningún texto puede imitar a otro anuncio (`[#ID]`) ni
+    cerrar el bloque `<catalogo>`. No cambia lo guardado ni lo que muestra la interfaz.
     """
+    texto = unicodedata.normalize("NFKC", texto)
+    texto = "".join(
+        " " if unicodedata.category(c) == "Cc" or c in _SEPARADORES_DE_LINEA else c
+        for c in texto
+        if unicodedata.category(c) != "Cf"
+    )
+    texto = texto.translate(_CARACTERES_QUITADOS).replace("|", "/")
     return " ".join(texto.split())
 
 
