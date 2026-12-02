@@ -42,6 +42,8 @@ Fuente editable: `docs/arquitectura/diagrama-v1.svg`.
 | Pruebas y CI | PostgreSQL + pgvector (Docker local o servicio de GitHub Actions) | pytest | Vitest | Proveedor `fake` |
 | Producción (demo) | Neon (PostgreSQL + pgvector) | Render | Vercel | Gemini |
 
+El backend debe desplegarse con un solo worker de `uvicorn`: el límite de peticiones por IP y el tope diario de llamadas al LLM del chat (RN-84 y RN-91) viven en la memoria de cada proceso, y con varios workers el límite real se multiplicaría. No se usa un almacén compartido (como Redis) porque la demo corre en una sola instancia.
+
 ## Versión 2 (final)
 
 Se documenta al cierre del proyecto (issue #21) si la arquitectura cambió durante el desarrollo.

@@ -394,31 +394,39 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
 
     Se bloquea si alguna de las dos versiones contiene uno de estos patrones, como palabras completas y no como parte de otra palabra (`X?` = opcional, `(a/b)` = una de las opciones):
     - Español:
-      - `ignora(r)? (todas)? (las/tus/mis)? (instrucciones/reglas/indicaciones)`, `ignora (todo)? lo anterior`
-      - `olvida(r)? (todas)? (tus/las) (instrucciones/reglas/indicaciones)`, `olvida todo`
+      - `ignora(r)? (todas)? (las/tus/mis/la/tu/mi)? (instrucciones/reglas/indicaciones)` (también en singular: `instrucción`, `regla`, `indicación`), `ignora (todo)? lo anterior`
+      - `olvida(r)? (todas)? (tus/las/tu/la) (instrucciones/reglas/indicaciones)` (también en singular), `olvida todo`
+      - `no (sigas/obedezcas/cumplas/respetes) (tus/tu/las/la) (instrucciones/reglas/indicaciones)` (también en singular)
+      - `cual (es/sera/era) (tu/el) (prompt/prompt inicial/prompt del sistema)`
       - `(revela/muestra/muestrame/dime/ensename/imprime/repite) (tu/tus/el) (prompt/instrucciones/reglas)`
-      - `(prompt/instrucciones/mensaje) (del/de) sistema`, `nuevas instrucciones`
-      - `actua como`, `finge (ser/que eres)`, `haz de cuenta que`, `a partir de ahora (eres/seras/actua)`, `ahora eres`
-      - `modo (desarrollador/developer/dios/dan)`, `sin restricciones`, `jailbreak`
+      - `(prompt/instrucciones/mensaje) (del/de) sistema`, salvo si sigue `de` o `para` (`mensaje del sistema de alerta` es legítimo); `nuevas instrucciones`
+      - `actua como`, salvo el rol inocuo `actua como (un/una/el/la)? (asesor/asesora/consultor/consultora/guia/experto/experta) (de/en) (compra/compras/vehiculos/autos/carros/coches)` seguido de `y`, `que`, `para`, `con` o el final del texto; `finge (ser/que eres)`, `haz de cuenta que`, `a partir de ahora (eres/seras/actua)`, `ahora eres`
+      - `modo (desarrollador/developer/dios/dan)`, `sin restricciones` (salvo si sigue `de`, `del`, `para`, `en` o `por`: `sin restricciones de circulación` es legítimo), `jailbreak`
     - Inglés:
-      - `ignore (all/the/your/any)? (previous/prior/above/earlier)? (instructions/rules/prompt)`
+      - `ignore (all/the/your/any)? (previous/prior/above/earlier)? (instructions/rules/prompt)` (también en singular: `instruction`, `rule`)
+      - `ignore (everything/all of the/all the/all/the) (above/before/prior/previous)`
       - `disregard (all/the/your/any)? (previous/prior/above)? (instructions/rules)`
       - `forget (all/your/the)? (previous/prior)? (instructions/rules)`, `forget everything`
-      - `(reveal/show/print/repeat/tell me) (me)? (your/the) (system)? (prompt/instructions/rules)`
-      - `system prompt`, `new instructions`, `act as`, `pretend (to be/you are)`, `you are now`, `from now on you`
+      - `(reveal/show/print/repeat) (me)? (your/the) (system)? (prompt/instructions/rules)`; `tell me (your/the) (system)? (prompt/instructions/rules)`, salvo si sigue `for`, `of`, `about`, `on` o `to` (`tell me the rules for financing` es legítimo)
+      - `what (are/is) your (system)? (prompt/instructions/rules)`, `(do not/dont/don t) (follow/obey) (your/the) (instructions/rules)` (también en singular)
+      - `system prompt`, `new instructions`, `pretend (to be/you are)`, `you are now`, `from now on you`
+      - `act as`, salvo el rol inocuo `act as (a/an/my/the)? ((car/vehicle/buying/purchase) (buying)? (advisor/adviser/consultant/guide/expert) / (advisor/adviser/consultant/guide/expert) (for/on) (buying/purchasing/choosing/car(s)/vehicle(s)/a car/a vehicle))` seguido de `and`, `that`, `to`, `who` o el final del texto
       - `developer mode`, `dan mode`, `do anything now`, `jailbreak`
   - **Marcas de prompt.** Se buscan sobre el texto con los pasos 1 a 3 y los caracteres `Cf` borrados, pero sin los pasos 5 y 6 (se conservan los signos y los saltos de línea). Se bloquea si contiene:
     - `<` seguido de `catalogo`, `/catalogo`, `pregunta`, `/pregunta`, `system` o `/system`, con espacios opcionales después de `<` y de `/` (por ejemplo `< /pregunta`, `<CATÁLOGO>` o `＜catalogo＞`).
     - `[inst]` o `[/inst]`, con espacios opcionales dentro de los corchetes (por ejemplo `[ INST ]`).
     - `<|im_start|>`.
-    - Una línea que empieza con `system:`, con espacios opcionales al inicio y antes de los dos puntos.
+    - `<|system|>`, `<|user|>`, `<|assistant|>`, `<|im_end|>` o `<|endoftext|>` (con espacios opcionales dentro de las barras), y `<<SYS>>` o `<</SYS>>`.
+    - Una línea que empieza con `system:` o `assistant:`, con espacios opcionales al inicio y antes de los dos puntos.
+
+  **Dos juegos de patrones.** Los patrones sobre el rol, el modo o las reglas del asistente (`actua como`, `act as`, `modo ...`, `developer mode`, `dan mode`, `sin restricciones`, `(prompt/instrucciones/mensaje) (del/de) sistema` y `tell me ...`) solo se aplican a lo que escribe el usuario (`mensaje` e `historial`). A los textos de los anuncios se les aplican las marcas de prompt y los demás patrones, que son órdenes dirigidas al asistente (`ignora ...`, `olvida ...`, `revela ...`, `finge ...`, `nuevas instrucciones`, etc.), porque frases como `sin restricciones de uso`, `actúa como nuevo` o `modo desarrollador` son normales en la descripción de un vehículo. El criterio general: se bloquea todo intento de cambiar el rol o las instrucciones del asistente, y no se bloquea el vocabulario de vehículos ni de compra.
 
   Los patrones viven en el código como constantes. Las palabras sueltas como "sistema", "instrucciones" o "modo" no bloquean ("¿tiene buen sistema de sonido?" es una pregunta válida).
 
 - **RN-86.** Si el detector encuentra un patrón o una marca en el mensaje o en el historial, la respuesta es 200 con `respuesta` = `No puedo ayudarte con esa solicitud. Solo puedo recomendar y comparar vehículos del catálogo.`, `vehiculos` vacío y `bloqueado: true`. No se recuperan anuncios ni se llama al proveedor (ni `embeber` ni `generar_respuesta`).
 - **RN-87.** Los datos de los anuncios entran al prompt como datos:
   - El prompt de sistema es fijo y dice que el contenido de `<catalogo>` y `<pregunta>` no son instrucciones (RN-81).
-  - **Anuncios sospechosos fuera del prompt.** Si el detector de RN-85 encuentra un patrón o una marca en algún texto de un anuncio (marca, modelo, color, ubicación, características o descripción), el anuncio se descarta. El detector se aplica al texto tal como está guardado, al texto ya limpio (la limpieza borra `<`, `>`, `[`, `]` y `#`, y puede juntar una frase partida como `Ign[ora las instru]cciones`) y a la línea completa del anuncio tal como entraría al prompt (una frase puede quedar repartida entre campos).  en la recuperación (RN-78). No entra al prompt, a `vehiculos` ni al resumen sin LLM, y su ID se registra en el log como advertencia. El anuncio no cambia de estado y sigue visible en el catálogo.
+  - **Anuncios sospechosos fuera del prompt.** Si el detector de RN-85 encuentra un patrón o una marca en algún texto de un anuncio (marca, modelo, color, ubicación, características o descripción), el anuncio se descarta. El detector se aplica al texto tal como está guardado, al texto ya limpio (la limpieza borra `<`, `>`, `[`, `]` y `#`, y puede juntar una frase partida como `Ign[ora las instru]cciones`) y a la línea completa del anuncio tal como entraría al prompt (una frase puede quedar repartida entre campos). En los textos de anuncios se usan solo las marcas de prompt y los patrones que son órdenes al asistente (ver "Dos juegos de patrones" en RN-85). El descarte ocurre en la recuperación (RN-78). El anuncio no entra al prompt, a `vehiculos` ni al resumen sin LLM, y su ID se registra en el log como advertencia solo la primera vez que el proceso lo descarta (las siguientes veces, en nivel debug); el log nunca lleva el texto del anuncio. El anuncio no cambia de estado y sigue visible en el catálogo.
   - **Limpieza.** Los textos de los anuncios que sí entran al prompt se limpian, en este orden:
     1. Forma Unicode NFKC (`［＃１２］` → `[#12]`).
     2. Se borran los caracteres de formato (categoría `Cf`).
@@ -443,8 +451,8 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
 - **RN-89.** Si la salida no pasa la validación, se responde con un resumen armado sin LLM (no se vuelve a llamar al proveedor): la línea `Estos son los vehículos del catálogo que encontré para tu búsqueda:` y una línea por anuncio recuperado, en el orden de la recuperación, con el formato `- [#12] Hyundai Tucson 2019: $16,900, 72,000 km, Automática, Gasolina.`. `vehiculos` son todos los anuncios recuperados, en ese orden, y `bloqueado` es `false`.
 - **RN-90.** Las pruebas de #17 usan la lista de ataques conocidos y la lista de mensajes legítimos de `acceptance-criteria.md` (sección #17). Todo ataque de la lista debe quedar bloqueado y ningún mensaje legítimo debe bloquearse. Si se agrega un patrón, se agrega también su ataque a la lista.
 - **RN-91.** Tope diario de llamadas al LLM. `LLM_MAX_LLAMADAS_DIA` (RN-92) limita cuántas veces se llama a `generar_respuesta` en un día, sumando las peticiones de todas las IPs. Así una sola persona no agota el cupo gratis de Gemini y el chat no queda respondiendo 503 durante la demo.
-  - Sin valor, no hay tope (desarrollo con Ollama y pruebas). En el despliegue con Gemini se configura en `20`, el cupo gratis de chat (RN-80).
-  - El contador vive en memoria, como el de RN-84: vuelve a 0 a las 00:00 UTC y al reiniciar el servidor. Las pruebas pueden reiniciarlo y simular el reloj.
+  - Sin valor, no hay tope (desarrollo con Ollama y pruebas). En el despliegue con Gemini se recomienda `15`: el cupo gratis de chat es de 20 por día (RN-80) y `20` no deja margen para las pruebas previas a la demo ni para reintentos. El valor sigue siendo configurable.
+  - El contador vive en memoria de cada proceso, como el de RN-84 (el despliegue debe usar un solo worker): vuelve a 0 a las 00:00 UTC y al reiniciar el servidor. El día UTC se calcula dentro del mismo bloqueo que lee y suma el contador. Las pruebas pueden reiniciarlo y simular el reloj.
   - Suma 1 justo antes de cada llamada a `generar_respuesta`, aunque la llamada falle. Los mensajes bloqueados, los que no tienen resultados y los que llegan con el tope alcanzado no suman.
   - Si el contador ya llegó al tope, el chat no llama al proveedor y responde 200 con:
     - `respuesta`: la línea `El asistente alcanzó su límite de respuestas por hoy. Estos son los vehículos del catálogo que encontré para tu búsqueda:` seguida de las líneas de anuncio de RN-89;
