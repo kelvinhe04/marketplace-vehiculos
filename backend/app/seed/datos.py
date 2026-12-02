@@ -83,7 +83,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         PTY,
         "SUV híbrida de un solo dueño, con mantenimientos al día en la agencia. Muy económica "
         "en combustible, ideal para la ciudad y para viajes al interior.",
-        ["Cámara de reversa", "Pantalla táctil", "Apple CarPlay", "Control crucero"],
+        [
+            "Cámara de reversa",
+            "Pantalla táctil de 8 pulgadas",
+            "Apple CarPlay y Android Auto",
+            "Control crucero",
+            "Sensores de parqueo",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Llave inteligente",
+        ],
     ),
     _a(
         1,
@@ -101,7 +110,15 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "San Miguelito",
         "Tucson en excelente estado, con aire acondicionado de doble zona y asientos de tela "
         "en perfecto estado. Papeles al día y lista para traspaso.",
-        ["Aire acondicionado", "Sensores de parqueo", "Bluetooth"],
+        [
+            "Aire acondicionado de doble zona",
+            "Sensores de parqueo",
+            "Bluetooth",
+            "Cámara de reversa",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Control de estabilidad",
+        ],
     ),
     _a(
         1,
@@ -119,7 +136,15 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         PTY,
         "Hatchback nueva, 0 km, con garantía de fábrica. Compacta y fácil de estacionar, "
         "perfecta para moverse por la ciudad.",
-        ["Garantía de fábrica", "Aire acondicionado", "Vidrios eléctricos"],
+        [
+            "Garantía de fábrica",
+            "Aire acondicionado",
+            "Vidrios eléctricos",
+            "Bluetooth",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Cierre centralizado",
+        ],
     ),
     _a(
         1,
@@ -137,7 +162,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "David, Chiriquí",
         "Pickup doble cabina 4x4, motor diésel, lista para trabajo o campo. Sin choques, "
         "con servicio completo en el taller de la marca.",
-        ["4x4", "Doble cabina", "Barra antivuelco"],
+        [
+            "4x4",
+            "Doble cabina",
+            "Barra antivuelco",
+            "Aire acondicionado",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Control de tracción",
+            "Vidrios eléctricos",
+        ],
     ),
     _a(
         1,
@@ -154,7 +188,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Rojo cereza",
         "Arraiján",
         "Sedán deportivo y cómodo, con bajo kilometraje. Interior impecable y llantas nuevas.",
-        ["Techo solar", "Cámara de reversa", "Control crucero", "Bluetooth"],
+        [
+            "Techo solar",
+            "Cámara de reversa",
+            "Control crucero",
+            "Bluetooth",
+            "Apple CarPlay y Android Auto",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Llave inteligente",
+        ],
     ),
     _a(
         1,
@@ -172,7 +215,15 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         COSTA,
         "Descapotable biplaza para quienes disfrutan manejar. Caja manual de seis velocidades, "
         "siempre guardado en garaje.",
-        ["Descapotable", "Asientos de cuero", "Bluetooth"],
+        [
+            "Descapotable",
+            "Asientos de cuero",
+            "Bluetooth",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Control de estabilidad",
+            "Aire acondicionado",
+        ],
     ),
     _a(
         1,
@@ -190,7 +241,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "La Chorrera",
         "Van de 12 pasajeros, ideal para transporte de personal o turismo. Aire acondicionado "
         "en toda la cabina y mantenimiento al día.",
-        ["12 pasajeros", "Aire acondicionado", "Sensores de parqueo"],
+        [
+            "12 pasajeros",
+            "Aire acondicionado",
+            "Sensores de parqueo",
+            "Cámara de reversa",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Vidrios eléctricos",
+            "Bluetooth",
+        ],
     ),
     # --- vendedor2: 9 aprobados ---
     _a(
@@ -209,7 +269,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         PTY,
         "Sedán nuevo con garantía de agencia, transmisión automática y gran espacio de maletero. "
         "Entrega inmediata.",
-        ["Garantía de agencia", "Cámara de reversa", "Pantalla táctil"],
+        [
+            "Garantía de agencia",
+            "Cámara de reversa",
+            "Pantalla táctil",
+            "Apple CarPlay y Android Auto",
+            "Control crucero",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Llave inteligente",
+        ],
     ),
     _a(
         2,
@@ -227,7 +296,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Arraiján",
         "Sportage cuidada, con interior de tela en buen estado y suspensión revisada. "
         "Acepto que un mecánico de confianza la revise.",
-        ["Aire acondicionado", "Bluetooth", "Sensores de parqueo"],
+        [
+            "Aire acondicionado",
+            "Bluetooth",
+            "Sensores de parqueo",
+            "Cámara de reversa",
+            "Pantalla táctil",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Control de estabilidad",
+        ],
     ),
     _a(
         2,
@@ -245,7 +323,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Santiago, Veraguas",
         "Pickup resistente para trabajo pesado, con motor diésel de buen rendimiento. "
         "Sin deudas y con todos los documentos.",
-        ["4x4", "Doble cabina", "Aire acondicionado"],
+        [
+            "4x4",
+            "Doble cabina",
+            "Aire acondicionado",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Control de tracción",
+            "Vidrios eléctricos",
+            "Bluetooth",
+        ],
     ),
     _a(
         2,
@@ -263,7 +350,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "San Miguelito",
         "Híbrido con batería en buen estado y consumo muy bajo. Ideal para quien maneja "
         "mucho en la ciudad.",
-        ["Híbrido", "Cámara de reversa", "Pantalla táctil"],
+        [
+            "Híbrido",
+            "Cámara de reversa",
+            "Pantalla táctil",
+            "Control crucero",
+            "Sensores de parqueo",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Bluetooth",
+        ],
     ),
     _a(
         2,
@@ -281,7 +377,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         COSTA,
         "SUV 100% eléctrica con carga rápida y gran autonomía. Incluye cable de carga "
         "doméstico y garantía de la batería.",
-        ["Carga rápida", "Garantía de batería", "Techo panorámico", "Asistente de carril"],
+        [
+            "Carga rápida",
+            "Garantía de batería",
+            "Techo panorámico",
+            "Asistente de carril",
+            "Cámara 360",
+            "Apple CarPlay y Android Auto",
+            "Control crucero adaptativo",
+            "Llave inteligente",
+        ],
     ),
     _a(
         2,
@@ -298,7 +403,15 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Verde",
         "David, Chiriquí",
         "Pequeño 4x4 ideal para caminos de tierra y playa. Poco uso y en perfecto estado.",
-        ["4x4", "Aire acondicionado", "Bluetooth"],
+        [
+            "4x4",
+            "Aire acondicionado",
+            "Bluetooth",
+            "Pantalla táctil",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Control de tracción",
+        ],
     ),
     _a(
         2,
@@ -316,7 +429,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Panamá, El Dorado",
         "Sedán amplio y confortable, con asientos de cuero y sistema de sonido premium. "
         "Mantenimientos con factura.",
-        ["Asientos de cuero", "Techo solar", "Cámara de reversa"],
+        [
+            "Asientos de cuero",
+            "Techo solar",
+            "Cámara de reversa",
+            "Control crucero",
+            "Bluetooth",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Llave inteligente",
+        ],
     ),
     _a(
         2,
@@ -334,7 +456,15 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Colón",
         "Van de carga con amplio espacio interior, perfecta para negocio de reparto. "
         "Motor diésel con mantenimiento al día.",
-        ["Gran capacidad de carga", "Aire acondicionado", "Puertas laterales"],
+        [
+            "Gran capacidad de carga",
+            "Aire acondicionado",
+            "Puertas laterales",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Vidrios eléctricos",
+            "Bluetooth",
+        ],
     ),
     _a(
         2,
@@ -352,7 +482,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         PTY,
         "Hatchback con acabados de lujo y excelente respuesta de motor. Un solo dueño y "
         "garantía vigente de agencia.",
-        ["Garantía vigente", "Pantalla táctil", "Control crucero", "Apple CarPlay"],
+        [
+            "Garantía vigente",
+            "Pantalla táctil",
+            "Control crucero",
+            "Apple CarPlay y Android Auto",
+            "Cámara de reversa",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Llave inteligente",
+        ],
     ),
     # --- vendedor3: 8 aprobados ---
     _a(
@@ -371,7 +510,15 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         COSTA,
         "Coupé deportivo con motor V6 y rines originales. Un auto para destacar, "
         "bien cuidado y con papeles al día.",
-        ["Motor V6", "Asientos de cuero", "Bluetooth"],
+        [
+            "Motor V6",
+            "Asientos de cuero",
+            "Bluetooth",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Control de tracción",
+            "Aire acondicionado",
+        ],
     ),
     _a(
         3,
@@ -389,7 +536,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Panamá, Albrook",
         "Fortuner nueva, 4x4 con motor diésel y siete asientos. Garantía de fábrica y "
         "primer servicio incluido.",
-        ["4x4", "7 asientos", "Garantía de fábrica", "Cámara 360"],
+        [
+            "4x4",
+            "7 asientos",
+            "Garantía de fábrica",
+            "Cámara 360",
+            "Apple CarPlay y Android Auto",
+            "Control crucero",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+        ],
     ),
     _a(
         3,
@@ -407,7 +563,15 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "San Miguelito",
         "Sedán económico en consumo y en mantenimiento. Excelente para trabajar con "
         "aplicaciones de transporte.",
-        ["Aire acondicionado", "Vidrios eléctricos", "Bluetooth"],
+        [
+            "Aire acondicionado",
+            "Vidrios eléctricos",
+            "Bluetooth",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Cierre centralizado",
+            "Radio USB",
+        ],
     ),
     _a(
         3,
@@ -425,7 +589,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "La Chorrera",
         "Pickup doble cabina con transmisión automática y tracción 4x4. Cubierta de "
         "caja incluida, con servicios en la agencia.",
-        ["4x4", "Doble cabina", "Cámara de reversa", "Control crucero"],
+        [
+            "4x4",
+            "Doble cabina",
+            "Cámara de reversa",
+            "Control crucero",
+            "Pantalla táctil",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Control de tracción",
+        ],
     ),
     _a(
         3,
@@ -442,7 +615,14 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Plata",
         "Arraiján",
         "Sedán económico, sencillo y confiable. Aire frío, llantas nuevas y listo para traspaso.",
-        ["Aire acondicionado", "Vidrios eléctricos"],
+        [
+            "Aire acondicionado",
+            "Vidrios eléctricos",
+            "Bluetooth",
+            "Frenos ABS",
+            "Airbags frontales",
+            "Cierre centralizado",
+        ],
     ),
     _a(
         3,
@@ -460,7 +640,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "Santiago, Veraguas",
         "SUV de siete asientos para toda la familia, con aire de tres zonas y "
         "mantenimiento al día.",
-        ["7 asientos", "Aire acondicionado", "Sensores de parqueo"],
+        [
+            "7 asientos",
+            "Aire acondicionado",
+            "Sensores de parqueo",
+            "Cámara de reversa",
+            "Bluetooth",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Control de estabilidad",
+        ],
     ),
     _a(
         3,
@@ -478,7 +667,16 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         PTY,
         "CR-V híbrida con tecnología de seguridad avanzada y excelente rendimiento. "
         "Un solo dueño y servicios en agencia.",
-        ["Híbrido", "Asistente de carril", "Cámara de reversa", "Apple CarPlay"],
+        [
+            "Híbrido",
+            "Asistente de carril",
+            "Cámara de reversa",
+            "Apple CarPlay y Android Auto",
+            "Control crucero adaptativo",
+            "Frenos ABS",
+            "Airbags frontales y laterales",
+            "Llave inteligente",
+        ],
     ),
     _a(
         3,
@@ -496,7 +694,14 @@ ANUNCIOS: tuple[dict[str, Any], ...] = (
         "San Miguelito",
         "Auto pequeño y muy económico, perfecto como primer vehículo. Motor en buen "
         "estado y papeles al día.",
-        ["Aire acondicionado", "Radio USB"],
+        [
+            "Aire acondicionado",
+            "Radio USB",
+            "Bluetooth",
+            "Vidrios eléctricos",
+            "Frenos ABS",
+            "Airbags frontales",
+        ],
     ),
     # --- anuncios en otros estados ---
     _a(

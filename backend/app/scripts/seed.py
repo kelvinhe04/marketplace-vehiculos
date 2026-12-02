@@ -109,16 +109,29 @@ def _subir_ilustracion(almacenamiento: Almacenamiento, tipo: str) -> str:
     return almacenamiento.guardar(ANUNCIO_ID_COMPARTIDO, imagen).url
 
 
-def _foto_real(marca: str, modelo: str) -> Path | None:
-    """Foto real del modelo si existe; si no, el anuncio usa la ilustración de su tipo."""
+def _foto_real(marca: str, modelo: str, sufijo: str = "") -> Path | None:
+    """Foto real del modelo si existe; si no, el anuncio usa la ilustración de su tipo.
+
+    Con `sufijo="-interior"` busca la foto del interior (`<marca>-<modelo>-interior.jpg`).
+    """
     nombre = re.sub(r"[^a-z0-9]+", "-", f"{marca} {modelo}".lower()).strip("-")
-    ruta = FOTOS_DIR / f"{nombre}.jpg"
+    ruta = FOTOS_DIR / f"{nombre}{sufijo}.jpg"
     return ruta if ruta.exists() else None
 
 
 def _subir_foto_real(almacenamiento: Almacenamiento, ruta: Path) -> str:
     imagen = Imagen(contenido=ruta.read_bytes(), extension="jpg", content_type="image/jpeg")
     return almacenamiento.guardar(ANUNCIO_ID_COMPARTIDO, imagen).url
+
+
+def _url_subida(
+    almacenamiento: Almacenamiento, urls: dict[str, str], ruta: Path, resumen: Resumen
+) -> str:
+    """Sube la foto una sola vez por ejecución y devuelve su URL."""
+    if str(ruta) not in urls:
+        urls[str(ruta)] = _subir_foto_real(almacenamiento, ruta)
+        resumen.fotos_subidas += 1
+    return urls[str(ruta)]
 
 
 def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime) -> Resumen:
@@ -145,6 +158,7 @@ def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime
             )
         )
         real = _foto_real(datos["marca"], datos["modelo"])
+        interior = _foto_real(datos["marca"], datos["modelo"], "-interior")
         if existe is not None:
             # Una carga anterior pudo dejar la ilustración: se cambia por la foto real.
             foto = existe.fotos[0] if existe.fotos else None
@@ -153,6 +167,10 @@ def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime
                     urls[str(real)] = _subir_foto_real(almacenamiento, real)
                     resumen.fotos_subidas += 1
                 foto.url = urls[str(real)]
+            # Y le falta la foto del interior (orden 1) si la carga anterior no la tenía.
+            if interior is not None and not any(f.orden == 1 for f in existe.fotos):
+                url = _url_subida(almacenamiento, urls, interior, resumen)
+                existe.fotos.append(Foto(url=url, public_id=None, orden=1))
             continue
 
         # Las mismas reglas que la API: si un dato semilla no las cumple, falla aquí.
@@ -173,6 +191,11 @@ def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime
                     resumen.fotos_subidas += 1
                 urls[clave] = url
 
+        fotos = [Foto(url=urls[clave], public_id=None, orden=0)]
+        if interior is not None:
+            url = _url_subida(almacenamiento, urls, interior, resumen)
+            fotos.append(Foto(url=url, public_id=None, orden=1))
+
         creado_en = (aprobado_en or ahora - timedelta(hours=HORAS_DESDE_AHORA)) - timedelta(hours=2)
         db.add(
             Anuncio(
@@ -182,7 +205,7 @@ def _crear_anuncios(db: Session, almacenamiento: Almacenamiento, ahora: datetime
                 aprobado_en=aprobado_en,
                 creado_en=creado_en,
                 actualizado_en=aprobado_en or creado_en,
-                fotos=[Foto(url=urls[clave], public_id=None, orden=0)],
+                fotos=fotos,
                 **campos,
             )
         )
