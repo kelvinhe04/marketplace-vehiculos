@@ -216,7 +216,7 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
 
   | Proveedor | Chat | Embeddings | `modelo_embeddings` | Variables |
   |---|---|---|---|---|
-  | `gemini` | `GEMINI_CHAT_MODEL` (por defecto `gemini-2.5-flash`) | `GEMINI_EMBEDDING_MODEL` (por defecto `gemini-embedding-001`) con `outputDimensionality = 768` | `gemini:<GEMINI_EMBEDDING_MODEL>` | `GEMINI_API_KEY` |
+  | `gemini` | `GEMINI_CHAT_MODEL` (por defecto `gemini-3.5-flash-lite`) | `GEMINI_EMBEDDING_MODEL` (por defecto `gemini-embedding-001`) con `outputDimensionality = 768` | `gemini:<GEMINI_EMBEDDING_MODEL>` | `GEMINI_API_KEY` |
   | `ollama` | `OLLAMA_CHAT_MODEL` (por defecto `llama3.2`) | `OLLAMA_EMBEDDING_MODEL` (por defecto `nomic-embed-text`, 768 dimensiones) | `ollama:<OLLAMA_EMBEDDING_MODEL>` | `OLLAMA_BASE_URL` |
   | `groq` | `GROQ_CHAT_MODEL` (por defecto `llama-3.3-70b-versatile`) | Gemini, igual que en la fila `gemini` (Groq no tiene embeddings) | `gemini:<GEMINI_EMBEDDING_MODEL>` | `GROQ_API_KEY` y `GEMINI_API_KEY` |
   | `fake` | Determinista, sin red (RN-65) | Determinista, sin red (RN-65) | `fake:bolsa-de-palabras-768` | Ninguna |

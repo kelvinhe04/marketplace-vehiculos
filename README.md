@@ -59,7 +59,7 @@ Variables que debes definir en `.env` (la lista completa y sus valores por defec
 | `JWT_SECRET` | Obligatoria: sin ella el backend no arranca. Genera una con `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `SEED_PASSWORD` y `SEED_ADMIN_PASSWORD` | Contraseñas de las cuentas de demo y del admin (8 a 128 caracteres, distintas entre sí). Solo las usa el script de datos semilla |
 | `LLM_PROVIDER` | Proveedor del chatbot: `ollama` (por defecto, para desarrollo local), `gemini` (necesita `GEMINI_API_KEY`), `groq` (necesita `GROQ_API_KEY`; sus embeddings van por Gemini) o `fake` (sin red, para pruebas y CI) |
-| `LLM_MAX_LLAMADAS_DIA` | Tope diario opcional de llamadas al LLM; vacío = sin tope. Con Gemini se recomienda `15`: el cupo gratis es de 20 por día y `20` no deja margen para las pruebas previas a la demo ni para reintentos |
+| `LLM_MAX_LLAMADAS_DIA` | Tope diario opcional de llamadas al LLM; vacío = sin tope. Con el modelo por defecto (`gemini-3.5-flash-lite`) el cupo gratis es de 500 por día y 15 por minuto; se recomienda `400` para dejar margen a las pruebas previas a la demo y a los reintentos |
 | `PROXIES_CONFIABLES` | Proxies delante del backend para leer la IP real en el límite del chat (0 en local) |
 | `CLOUDINARY_URL` | Opcional: si está vacía, las fotos se guardan en `backend/uploads/` |
 

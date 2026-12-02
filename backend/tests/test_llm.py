@@ -291,7 +291,7 @@ def test_valores_vacios_toman_el_defecto(monkeypatch) -> None:
 
     s = Settings(_env_file=None)
 
-    assert s.gemini_chat_model == "gemini-2.5-flash"
+    assert s.gemini_chat_model == "gemini-3.5-flash-lite"
     assert s.groq_chat_model == "llama-3.3-70b-versatile"
     assert s.ollama_chat_model == "llama3.2"
     assert s.gemini_embedding_model == "gemini-embedding-001"
