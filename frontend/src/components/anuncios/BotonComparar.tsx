@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MENSAJE_MAXIMO_COMPARAR, useComparador } from '../../lib/comparador'
 import { cx } from '../../lib/cx'
 import { Button } from '../ui/Button'
@@ -17,6 +17,13 @@ export function BotonComparar({
   const { ids, agregar, quitar } = useComparador()
   const [aviso, setAviso] = useState<string | null>(null)
   const elegido = ids.includes(id)
+
+  // El aviso se oculta solo a los 4 segundos.
+  useEffect(() => {
+    if (!aviso) return
+    const temporizador = setTimeout(() => setAviso(null), 4000)
+    return () => clearTimeout(temporizador)
+  }, [aviso])
 
   function alternar() {
     if (elegido) {
@@ -49,7 +56,15 @@ export function BotonComparar({
         </Button>
       )}
       {aviso && (
-        <p role="alert" className="text-sm font-medium text-red-700">
+        <p
+          role="alert"
+          className={cx(
+            'text-sm font-medium text-red-700',
+            // En la tarjeta el botón va fijo en la esquina: el aviso flota encima, sin tapar el texto.
+            etiqueta &&
+              'absolute right-0 bottom-full mb-1.5 w-44 rounded-md bg-white px-2 py-1 text-right text-xs shadow-md ring-1 ring-red-200',
+          )}
+        >
           {aviso}
         </p>
       )}
