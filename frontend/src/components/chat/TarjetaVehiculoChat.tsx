@@ -26,7 +26,7 @@ export function TarjetaVehiculoChat({ anuncio, alNavegar }: TarjetaVehiculoChatP
               src={urlFoto(anuncio.foto_portada)}
               alt=""
               loading="lazy"
-              className="size-full object-contain"
+              className="size-full object-cover"
             />
           ) : (
             <span role="img" aria-label="Sin foto" className="text-asfalto-300">

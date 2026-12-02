@@ -185,7 +185,7 @@ function Tabla({
                     <img
                       src={urlFoto(anuncio.foto_portada)}
                       alt=""
-                      className="size-full object-contain"
+                      className="size-full object-cover"
                     />
                   ) : (
                     <div

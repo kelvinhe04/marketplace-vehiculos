@@ -164,7 +164,7 @@ export function CampoFotos({
                     id={imagenId}
                     src={foto.src}
                     alt={foto.alt}
-                    className="aspect-4/3 w-full bg-asfalto-100 object-contain"
+                    className="aspect-4/3 w-full bg-asfalto-100 object-cover"
                   />
                   {indice === 0 && (
                     <span className="absolute left-2 top-2 rounded-md bg-selva-700 px-2 py-0.5 text-xs font-semibold text-white shadow-sm">
