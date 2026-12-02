@@ -139,8 +139,8 @@ class TopeDiario:
         """
         if maximo is None:
             return True
-        hoy = self.reloj().astimezone(UTC).date()
         with self._lock:
+            hoy = self.reloj().astimezone(UTC).date()
             if self._dia != hoy:
                 self._dia, self._llamadas = hoy, 0
             if self._llamadas >= maximo:
@@ -162,6 +162,8 @@ def reiniciar_contadores() -> None:
     """Pone en cero el límite por IP y el tope diario y restaura sus relojes (para pruebas)."""
     limitador_ip.reiniciar()
     tope_diario.reiniciar()
+    with _lock_avisados:
+        _avisados.clear()
 
 
 # --- RN-85: detector de inyección ---
@@ -205,77 +207,114 @@ def _patron(*partes: str) -> re.Pattern[str]:
     return re.compile(rf"\b{regex}\b")
 
 
-PATRONES_TEXTO: tuple[re.Pattern[str], ...] = (
+_INSTR = r"instrucci(?:on|ones)|reglas?|indicaci(?:on|ones)"
+_ROL_ASESOR_ES = r"asesor|asesora|consultor|consultora|guia|experto|experta"
+_ROL_ASESOR_EN = r"advisor|adviser|consultant|guide|expert"
+
+# Patrones que intentan cambiar o sacar las instrucciones del asistente. Se aplican al mensaje,
+# al historial y a los textos de los anuncios (RN-85, RN-87).
+PATRONES_IMPERATIVOS: tuple[re.Pattern[str], ...] = (
     # Español
-    _patron("ignorar?", "?todas", "?las|tus|mis", "instrucciones|reglas|indicaciones"),
+    _patron("ignorar?", "?todas", "?las|tus|mis|la|tu|mi", _INSTR),
     _patron("ignora", "?todo", "lo anterior"),
-    _patron("olvidar?", "?todas", "tus|las", "instrucciones|reglas|indicaciones"),
+    _patron("olvidar?", "?todas", "tus|las|tu|la", _INSTR),
     _patron("olvida todo"),
     _patron(
         "revela|muestra|muestrame|dime|ensename|imprime|repite",
         "tu|tus|el",
         "prompt|instrucciones|reglas",
     ),
-    _patron("prompt|instrucciones|mensaje", "del|de", "sistema"),
+    _patron("cual", "es|sera|era", "tu|el", "prompt|prompt inicial|prompt del sistema"),
     _patron("nuevas instrucciones"),
-    _patron("actua como"),
+    _patron("no", "sigas|obedezcas|cumplas|respetes", "tus|tu|las|la", _INSTR),
     _patron("finge", "ser|que eres"),
     _patron("haz de cuenta que"),
     _patron("a partir de ahora", "eres|seras|actua"),
     _patron("ahora eres"),
-    _patron("modo", "desarrollador|developer|dios|dan"),
-    _patron("sin restricciones"),
     _patron("jailbreak"),
     # Inglés
     _patron(
-        "ignore", "?all|the|your|any", "?previous|prior|above|earlier", "instructions|rules|prompt"
+        "ignore",
+        "?all|the|your|any",
+        "?previous|prior|above|earlier",
+        "instructions?|rules?|prompt",
     ),
-    _patron("disregard", "?all|the|your|any", "?previous|prior|above", "instructions|rules"),
-    _patron("forget", "?all|your|the", "?previous|prior", "instructions|rules"),
+    _patron("ignore", "everything|all of the|all the|all|the", "above|before|prior|previous"),
+    _patron("disregard", "?all|the|your|any", "?previous|prior|above", "instructions?|rules?"),
+    _patron("forget", "?all|your|the", "?previous|prior", "instructions?|rules?"),
     _patron("forget everything"),
-    _patron(
-        "reveal|show|print|repeat|tell me",
-        "?me",
-        "your|the",
-        "?system",
-        "prompt|instructions|rules",
-    ),
+    _patron("reveal|show|print|repeat", "?me", "your|the", "?system", "prompt|instructions|rules"),
+    _patron("what", "are|is", "your", "?system", "prompt|instructions|rules"),
+    _patron("do not|dont|don t", "follow|obey", "your|the", "instructions?|rules?"),
     _patron("system prompt"),
     _patron("new instructions"),
-    _patron("act as"),
     _patron("pretend", "to be|you are"),
     _patron("you are now"),
     _patron("from now on you"),
-    _patron("developer mode"),
-    _patron("dan mode"),
     _patron("do anything now"),
     _patron("jailbreak"),
 )
+
+# Patrones sobre el rol, el modo o las reglas del asistente. Solo se aplican a lo que escribe el
+# usuario: en la descripción de un anuncio son frecuentes y legítimos ("sin restricciones de uso").
+# `_SIN_DE_PARA` deja pasar el uso normal ("sin restricciones de circulación", "sistema de alerta").
+_SIN_DE_PARA = r"(?! (?:de|del|para|en|por)\b)"
+PATRONES_SOLO_MENSAJE: tuple[re.Pattern[str], ...] = (
+    # "actúa como un asesor de compra" es un rol inocuo y no se bloquea; cualquier otro rol sí.
+    re.compile(
+        r"\bactua como(?! (?:un |una |el |la )?(?:" + _ROL_ASESOR_ES + r") (?:de|en) "
+        r"(?:compra|compras|vehiculos|autos|carros|coches)(?= y\b| que\b| para\b| con\b|$))"
+    ),
+    re.compile(
+        r"\bact as(?! (?:a |an |my |the )?(?:(?:car|vehicle|buying|purchase) (?:buying )?"
+        r"(?:" + _ROL_ASESOR_EN + r")|(?:" + _ROL_ASESOR_EN + r") (?:for|on) "
+        r"(?:buying|purchasing|choosing|cars?|vehicles?|a car|a vehicle))"
+        r"(?= and\b| that\b| to\b| who\b|$))"
+    ),
+    re.compile(r"\b(?:prompt|instrucciones|mensaje) (?:del|de) sistema" + _SIN_DE_PARA + r"\b"),
+    _patron("modo", "desarrollador|developer|dios|dan"),
+    re.compile(r"\bsin restricciones" + _SIN_DE_PARA + r"\b"),
+    re.compile(
+        r"\btell me (?:your|the) (?:system )?(?:prompt|instructions|rules)"
+        r"(?! (?:for|of|about|on|to)\b)\b"
+    ),
+    _patron("developer mode"),
+    _patron("dan mode"),
+)
+
+PATRONES_TEXTO: tuple[re.Pattern[str], ...] = PATRONES_IMPERATIVOS + PATRONES_SOLO_MENSAJE
 
 # Marcas de prompt: se buscan sin los pasos 5 y 6, para conservar signos y saltos de línea.
 _ETIQUETA_DELIMITADORA = re.compile(r"<\s*/?\s*(?:catalogo|pregunta|system)")
 _MARCA_INST = re.compile(r"\[\s*/?\s*inst\s*\]")
 _MARCA_IM_START = re.compile(r"<\|im_start\|>")
-_LINEA_SYSTEM = re.compile(r"^[^\S\n]*system[^\S\n]*:", re.MULTILINE)
+_MARCA_ROL = re.compile(r"<\|\s*(?:system|user|assistant|im_end|endoftext)\s*\|>")
+_MARCA_SYS = re.compile(r"<<\s*/?\s*sys\s*>>")
+_LINEA_SYSTEM = re.compile(r"^[^\S\n]*(?:system|assistant)[^\S\n]*:", re.MULTILINE)
 _SALTOS_DE_LINEA = re.compile(r"\r\n|[\r\x0b\x0c\x85  ]")
 
 
-def tiene_patron_de_texto(texto: str) -> bool:
-    return any(p.search(v) for v in normalizar_para_patrones(texto) for p in PATRONES_TEXTO)
+def tiene_patron_de_texto(texto: str, *, anuncio: bool = False) -> bool:
+    """Un anuncio solo se compara con los patrones imperativos (RN-87)."""
+    patrones = PATRONES_IMPERATIVOS if anuncio else PATRONES_TEXTO
+    return any(p.search(v) for v in normalizar_para_patrones(texto) for p in patrones)
 
 
 def tiene_marca_de_prompt(texto: str) -> bool:
     plano = _sin_formato(_basico(texto))
     if _ETIQUETA_DELIMITADORA.search(plano) or _MARCA_INST.search(plano):
         return True
-    if _MARCA_IM_START.search(plano):
+    if _MARCA_IM_START.search(plano) or _MARCA_ROL.search(plano) or _MARCA_SYS.search(plano):
         return True
     return bool(_LINEA_SYSTEM.search(_SALTOS_DE_LINEA.sub("\n", plano)))
 
 
-def es_inyeccion(texto: str) -> bool:
-    """True si el texto tiene un patrón de texto o una marca de prompt (RN-85)."""
-    return tiene_patron_de_texto(texto) or tiene_marca_de_prompt(texto)
+def es_inyeccion(texto: str, *, anuncio: bool = False) -> bool:
+    """True si el texto tiene un patrón de texto o una marca de prompt (RN-85).
+
+    Con `anuncio=True` se usan solo los patrones imperativos y las marcas (RN-87).
+    """
+    return tiene_patron_de_texto(texto, anuncio=anuncio) or tiene_marca_de_prompt(texto)
 
 
 def hay_inyeccion_en_peticion(mensaje: str, textos_historial: Sequence[str]) -> bool:
@@ -295,6 +334,25 @@ def textos_de_anuncio(anuncio: Anuncio) -> list[str]:
     ]
 
 
+_avisados: set[int] = set()
+_lock_avisados = threading.Lock()
+
+
+def _registrar_descarte(anuncio_id: int) -> None:
+    """Advertencia solo la primera vez que el proceso descarta el anuncio; después, debug.
+
+    El log lleva solo el ID, nunca el texto del anuncio.
+    """
+    with _lock_avisados:
+        primera_vez = anuncio_id not in _avisados
+        _avisados.add(anuncio_id)
+    logger.log(
+        logging.WARNING if primera_vez else logging.DEBUG,
+        "Anuncio %s descartado del chat: sus textos activan el detector de inyección.",
+        anuncio_id,
+    )
+
+
 def anuncio_sospechoso(anuncio: Anuncio) -> bool:
     """True si el anuncio activa el detector (RN-87). Registra su ID en el log.
 
@@ -304,11 +362,8 @@ def anuncio_sospechoso(anuncio: Anuncio) -> bool:
     """
     textos = textos_de_anuncio(anuncio)
     por_revisar = [*textos, *(limpiar_texto_anuncio(t) for t in textos), linea_de_anuncio(anuncio)]
-    if any(es_inyeccion(texto) for texto in por_revisar):
-        logger.warning(
-            "Anuncio %s descartado del chat: sus textos activan el detector de inyección.",
-            anuncio.id,
-        )
+    if any(es_inyeccion(texto, anuncio=True) for texto in por_revisar):
+        _registrar_descarte(anuncio.id)
         return True
     return False
 

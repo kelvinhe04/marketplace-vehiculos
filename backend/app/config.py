@@ -1,3 +1,4 @@
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
@@ -13,10 +14,9 @@ def _entero(valor: object, variable: str, minimo: int) -> int:
     """Convierte el valor a entero >= `minimo`; si no puede, el error nombra la variable (RN-92)."""
     numero: int | None = None
     if not isinstance(valor, bool):
-        try:
-            numero = int(str(valor).strip())
-        except ValueError:
-            numero = None
+        texto = str(valor).strip()
+        # Solo dígitos ASCII: `int()` aceptaría "1_0", "+5" y dígitos de otros alfabetos.
+        numero = int(texto) if re.fullmatch(r"[0-9]+", texto) else None
     if numero is None or numero < minimo:
         raise ValueError(f"{variable} debe ser un número entero mayor o igual a {minimo}.")
     return numero
