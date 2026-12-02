@@ -6,6 +6,9 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Agregado
 
+- Fotos del interior y equipamiento más completo en los anuncios de demo; el detalle muestra las características sin bandas blancas en las fotos (#55, #57).
+- Botón "Quitar selección" en la barra del comparador para vaciar los vehículos elegidos (#65).
+- Arquitectura v2 en `docs/arquitectura/diagrama-v2.png` y `.svg` (#21).
 - Pruebas E2E con Playwright (Chromium) de 5 flujos: buscar y filtrar el catálogo, registrar un vendedor y publicar un anuncio que el admin aprueba, comparar 2 vehículos, chat con recomendaciones y chat que bloquea un prompt injection. `npm run e2e` prepara una base aparte (`*_e2e`: migraciones, semilla y reindexación con `LLM_PROVIDER=fake`) y corre los flujos; el CI tiene un job propio que guarda capturas y traces si un flujo falla (#19).
 - Interfaz del chat: botón flotante "Abrir asistente" en todas las páginas, panel con la conversación (se conserva al navegar y empieza vacía al recargar), contador de 500 caracteres, citas `[#ID]` como enlaces al detalle, tarjetas de los vehículos recomendados, aviso aparte para los mensajes bloqueados y mensajes de error para 429, 503 y falta de conexión (#18).
 - Guardrails del chat contra prompt injection: detector de ataques en español e inglés sobre el mensaje, el historial y los textos de los anuncios (normaliza mayúsculas, tildes, caracteres invisibles, letras de ancho completo, homoglifos y caracteres de etiqueta); limpieza de los textos de anuncio antes de armar el prompt; validación de la salida del LLM (solo citas de anuncios recuperados, sin filtrar el prompt, con resumen sin LLM como alternativa); límite de 10 mensajes por minuto por IP (429) y tope diario opcional de llamadas al LLM (`LLM_MAX_LLAMADAS_DIA`), con `PROXIES_CONFIABLES` para leer la IP real tras un proxy. Tras la revisión de seguridad se cerraron dos bypasses antes del merge: un anuncio cuyos textos forman una frase de ataque solo después de la limpieza, y la evasión del detector con caracteres invisibles y homoglifos; también se endureció la validación de la salida (citas con otro formato) (#17).
@@ -25,5 +28,13 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- El modelo de chat de Gemini por defecto es `gemini-3.5-flash-lite` (500 solicitudes por día y 15 por minuto en el plan gratis): `gemini-2.5-flash` responde 404 con claves nuevas. Se recomienda `LLM_MAX_LLAMADAS_DIA=400` (#67).
+- Las tarjetas del catálogo tienen fotos de la misma altura y el botón "Comparar" es más discreto (#61).
+- Los guardrails del chat incorporan el seguimiento de la revisión de seguridad de #17 (#56).
 - Ajustes de interfaz: las fotos se ven con el vehículo completo y sin marco ni bandas (catálogo y detalle), se quitaron los subrayados y las líneas de calzada del encabezado y de las fotos, y el catálogo tiene una portada con filtros compactos y tarjetas con foto grande (#41, #43, #47).
 - El bloqueo del merge para los agentes cubre Bash, PowerShell, `gh api` y el `push` a `main`; la protección de `main` también aplica al administrador (#1).
+
+### Corregido
+
+- El asistente responde en texto plano: ya no aparecen asteriscos de Markdown en las respuestas (#63).
+- El aviso "Solo puedes comparar hasta 3 vehículos." ya no tapa el texto de la tarjeta: es un globo que se oculta solo (#65).
