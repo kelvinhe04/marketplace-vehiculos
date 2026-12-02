@@ -375,7 +375,9 @@ Que el admin no puede editar, pausar ni eliminar anuncios se prueba en CA-7.10 y
 - [ ] **CA-13.6** [API] Dados los anuncios semilla, entonces cumplen la variedad de RN-55 (marcas, tipos de carrocería, condiciones, combustibles, transmisiones, precios entre 6 000 y 60 000 y ubicaciones de Panamá), cada vendedor tiene al menos un anuncio aprobado y `vendedor1@example.com` tiene al menos uno en cada estado.
 - [ ] **CA-13.7** [API] Dados los datos semilla, cuando se llama a `GET /api/anuncios?tipo_carroceria=suv&transmision=automatica&km_max=80000&precio_max=18000`, entonces `total` es 2 o más.
 - [ ] **CA-13.8** [API] Dados los datos semilla, entonces el anuncio rechazado tiene `motivo_rechazo`; los aprobados tienen `aprobado_en` distintos entre sí; los aprobados, el pausado y el retirado tienen `aprobado_en` dentro de los últimos 30 días; y los pendientes y el rechazado tienen `aprobado_en` nulo.
-- [ ] **CA-13.9** [API] Dados los datos semilla, entonces cada anuncio tiene una foto de orden 0 cuya `url` es la de la ilustración de su tipo de carrocería, con `public_id` nulo, y `GET` a esa `url` responde 200.
+- [ ] **CA-13.9** [API] Dados los datos semilla, entonces cada anuncio tiene una foto de orden 0 cuya `url` es la foto real de su modelo (o, si el modelo no tiene foto real, la ilustración de su tipo de carrocería), con `public_id` nulo, y `GET` a esa `url` responde 200.
+- [ ] **CA-13.9b** [API] Dados los datos semilla, entonces los anuncios cuyo modelo tiene foto de interior en `backend/app/seed/fotos/` tienen una segunda foto de orden 1 distinta de la portada, con `public_id` nulo; y si se borran esas fotos de orden 1 y se vuelve a ejecutar el script, se restauran sin duplicarse y sin cambiar los conteos de usuarios y anuncios.
+- [ ] **CA-13.9c** [API] Dados los anuncios semilla aprobados, entonces cada uno tiene entre 6 y 8 características, sin repetidas y dentro de los límites de RN-17.
 - [ ] **CA-13.10** [API] Dados los datos semilla recién cargados, entonces la tabla `anuncio_embeddings` está vacía.
 
 ### Criterios de aceptación — Interfaz

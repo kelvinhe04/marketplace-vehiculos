@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.models.anuncio import Anuncio, Foto
 from app.models.usuario import Usuario
 from app.scripts import seed
+from app.seed.datos import ANUNCIOS
 from app.services.almacenamiento import AlmacenamientoLocal
 
 CLAVE = "clave-demo-1234"
@@ -22,6 +23,11 @@ CLAVE_ADMIN = "clave-admin-5678"
 
 def _cargar(db: Session, tmp_path: Path) -> seed.Resumen:
     return seed.ejecutar(db, CLAVE, CLAVE_ADMIN, AlmacenamientoLocal(raiz=tmp_path))
+
+
+def _con_interior() -> int:
+    """Anuncios semilla cuyo modelo tiene foto de interior en `seed/fotos/`."""
+    return sum(seed._foto_real(a["marca"], a["modelo"], "-interior") is not None for a in ANUNCIOS)
 
 
 def _contar(db: Session, modelo: type) -> int:
@@ -51,7 +57,7 @@ def test_ca_13_1_crea_5_usuarios_y_30_anuncios_y_es_idempotente(
     assert (segunda.usuarios_creados, segunda.anuncios_creados, segunda.fotos_subidas) == (0, 0, 0)
     assert _contar(db, Usuario) == 5
     assert _contar(db, Anuncio) == 30
-    assert _contar(db, Foto) == fotos == 30
+    assert _contar(db, Foto) == fotos == 30 + _con_interior()
     assert sorted(tmp_path.rglob("*.svg")) == archivos
 
 
@@ -64,6 +70,48 @@ def test_los_anuncios_con_foto_real_la_usan_y_el_resto_usa_la_ilustracion(
     assert sum(url.endswith(".jpg") for url in urls) == 24
     assert all(url.endswith((".jpg", ".svg")) for url in urls)
     assert all(ruta.stat().st_size > 0 for ruta in tmp_path.rglob("*.jpg"))
+
+
+def test_los_anuncios_con_foto_de_interior_la_tienen_con_orden_1(
+    db: Session, tmp_path: Path
+) -> None:
+    _cargar(db, tmp_path)
+
+    anuncios = db.scalars(select(Anuncio)).all()
+    con_interior = [a for a in anuncios if len(a.fotos) == 2]
+    assert len(con_interior) == _con_interior() >= 20
+    for anuncio in con_interior:
+        assert [f.orden for f in anuncio.fotos] == [0, 1]
+        assert anuncio.fotos[0].url != anuncio.fotos[1].url
+        assert all(f.public_id is None and f.url.endswith(".jpg") for f in anuncio.fotos)
+    assert all(len(a.fotos) == 1 for a in anuncios if a not in con_interior)
+
+
+def test_la_semilla_agrega_la_foto_de_interior_a_los_anuncios_ya_sembrados(
+    db: Session, tmp_path: Path
+) -> None:
+    _cargar(db, tmp_path)
+    total = _contar(db, Foto)
+    db.execute(Foto.__table__.delete().where(Foto.orden == 1))
+    db.expire_all()
+    assert _contar(db, Foto) == 30
+
+    resumen = _cargar(db, tmp_path)
+
+    assert resumen.anuncios_creados == 0
+    assert _contar(db, Foto) == total
+    assert _cargar(db, tmp_path).fotos_subidas == 0
+    assert _contar(db, Foto) == total
+
+
+def test_las_caracteristicas_de_los_aprobados_son_6_a_8_y_validas() -> None:
+    aprobados = [a for a in ANUNCIOS if a["estado"] == "aprobado"]
+    assert len(aprobados) == 24
+    for datos in aprobados:
+        caracteristicas = datos["caracteristicas"]
+        assert 6 <= len(caracteristicas) <= 8, datos["modelo"]
+        assert len(set(caracteristicas)) == len(caracteristicas)
+        assert all(1 <= len(c) <= 50 for c in caracteristicas)
 
 
 @pytest.mark.parametrize(
