@@ -35,10 +35,10 @@ export function BotonComparar({
           aria-pressed={elegido}
           onClick={alternar}
           className={cx(
-            'rounded-full px-3 py-1.5 text-sm font-semibold shadow-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700',
+            'rounded-full px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700',
             elegido
               ? 'bg-asfalto-900 text-senal-300 hover:bg-asfalto-800'
-              : 'bg-white/95 text-asfalto-900 hover:bg-white',
+              : 'bg-asfalto-100 text-asfalto-700 hover:bg-asfalto-200',
           )}
         >
           {elegido ? 'Quitar de comparar' : 'Comparar'}
