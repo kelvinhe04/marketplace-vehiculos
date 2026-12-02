@@ -30,7 +30,7 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
               src={urlFoto(anuncio.foto_portada)}
               alt=""
               loading="lazy"
-              className="size-full object-cover"
+              className="absolute inset-0 size-full object-cover"
             />
           ) : (
             <div
@@ -52,10 +52,10 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
             {formatearPrecio(anuncio.precio)}
           </p>
           <p className="mt-1 text-sm text-asfalto-600">{ficha}</p>
-          <p className="text-sm text-asfalto-500">{anuncio.ubicacion}</p>
+          <p className="pr-28 text-sm text-asfalto-500">{anuncio.ubicacion}</p>
         </div>
       </Link>
-      <BotonComparar id={anuncio.id} etiqueta className="absolute top-3 right-3 flex flex-col items-end" />
+      <BotonComparar id={anuncio.id} etiqueta className="absolute right-3 bottom-3 flex flex-col-reverse items-end" />
     </li>
   )
 }
