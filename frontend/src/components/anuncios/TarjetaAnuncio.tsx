@@ -30,7 +30,7 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
               src={urlFoto(anuncio.foto_portada)}
               alt=""
               loading="lazy"
-              className="size-full object-contain"
+              className="size-full object-cover"
             />
           ) : (
             <div
