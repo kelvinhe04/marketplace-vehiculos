@@ -183,6 +183,7 @@ describe('CA-6.28 el teléfono es obligatorio para el vendedor', () => {
     await llenar(user, { ...datosValidos, telefono: '+507 6000-1111' })
     await user.click(crearCuenta())
 
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Mis anuncios' })).toBeInTheDocument()
     expect(llamadasA('POST', '/auth/registro')).toHaveLength(1)
     const [, init] = llamadasA('POST', '/auth/registro')[0]
@@ -206,6 +207,7 @@ describe('CA-6.28 el teléfono es obligatorio para el vendedor', () => {
     expect(llamadasA('POST', '/auth/registro')).toHaveLength(1)
     const [, init] = llamadasA('POST', '/auth/registro')[0]
     expect(JSON.parse(String(init?.body))).toMatchObject({ rol: 'comprador', telefono: null })
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }))
     expect(router.state.location.pathname).toBe('/')
     expect(screen.queryByText('Este campo es obligatorio.')).not.toBeInTheDocument()
   })
@@ -363,6 +365,10 @@ describe('CA-6.17 registro exitoso', () => {
     })
     await user.click(crearCuenta())
 
+    expect(await screen.findByRole('dialog', { name: '¡Cuenta creada!' })).toBeInTheDocument()
+    expect(localStorage.getItem(TOKEN)).toBe('tok-vendedor')
+    expect(router.state.location.pathname).toBe('/registro')
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Mis anuncios' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/mis-anuncios')
     expect(localStorage.getItem(TOKEN)).toBe('tok-vendedor')
@@ -387,6 +393,8 @@ describe('CA-6.17 registro exitoso', () => {
     await user.click(screen.getByRole('radio', { name: 'Comprador' }))
     await user.click(crearCuenta())
 
+    expect(await screen.findByRole('dialog', { name: '¡Cuenta creada!' })).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Encuentra tu próximo vehículo' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
     expect(localStorage.getItem(TOKEN)).toBe('tok-comprador')
@@ -447,6 +455,7 @@ describe('CA-6.18 errores de la API al registrar', () => {
     await user.click(crearCuenta())
 
     expect(await within(menuPrincipal()).findByText('Ana Castillo')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Continuar' }))
     expect(router.state.location.pathname).toBe('/')
     expect(localStorage.getItem(TOKEN)).toBe('tok-2')
   })
@@ -478,5 +487,37 @@ describe('CA-6.18 errores de la API al registrar', () => {
       'No se pudo conectar con el servidor. Intenta de nuevo.',
     )
     expect(screen.getByLabelText('Nombre')).toHaveValue('Ana Castillo')
+  })
+})
+
+describe('CA-6.30 modal de cuenta creada', () => {
+  async function registrar() {
+    simularApi({ 'POST /auth/registro': conSesion('comprador', 'tok-comprador', 'Luis Pérez', 201) })
+    const router = renderAt('/registro')
+    const user = userEvent.setup()
+    await llenar(user, { nombre: 'Luis Pérez', email: 'luis@example.com', password: 'una-clave-segura' })
+    await user.click(screen.getByRole('radio', { name: 'Comprador' }))
+    await user.click(crearCuenta())
+    return { router, user, dialogo: await screen.findByRole('dialog', { name: '¡Cuenta creada!' }) }
+  }
+
+  it('CA-6.30 muestra el título, el texto y el botón Continuar, con el foco en el botón', async () => {
+    const { dialogo } = await registrar()
+
+    expect(dialogo).toHaveAttribute('aria-modal', 'true')
+    expect(within(dialogo).getByText('Tu cuenta quedó lista. Ya puedes usar el marketplace.')).toBeInTheDocument()
+    const continuar = within(dialogo).getByRole('button', { name: 'Continuar' })
+    expect(continuar).toHaveFocus()
+    expect(within(dialogo).getAllByRole('button')).toHaveLength(1)
+  })
+
+  it('CA-6.30 no se cierra con Escape ni con un clic fuera', async () => {
+    const { router, user } = await registrar()
+
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('dialog').parentElement!)
+
+    expect(screen.getByRole('dialog', { name: '¡Cuenta creada!' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/registro')
   })
 })

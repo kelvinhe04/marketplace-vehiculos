@@ -35,6 +35,7 @@ test('E2E-2: registrar un vendedor, publicar un anuncio y que el admin lo aprueb
   await page.getByLabel('Vendedor').check()
   await page.getByLabel('Teléfono', { exact: true }).fill(vendedor.telefono)
   await page.getByRole('button', { name: 'Crear cuenta' }).click()
+  await page.getByRole('dialog', { name: '¡Cuenta creada!' }).getByRole('button', { name: 'Continuar' }).click()
   await expect(page).toHaveURL(/\/mis-anuncios$/)
 
   // 2. Publicar un anuncio con 1 foto.
@@ -68,6 +69,7 @@ test('E2E-2: registrar un vendedor, publicar un anuncio y que el admin lo aprueb
 
   // 5. El admin lo aprueba desde "Pendientes".
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await page.getByRole('dialog', { name: '¿Cerrar sesión?' }).getByRole('button', { name: 'Salir' }).click()
   await iniciarSesion(page, EMAIL_ADMIN, SEED_ADMIN_PASSWORD)
   await expect(page).toHaveURL(/\/admin$/)
   await page.getByRole('tab', { name: 'Pendientes' }).click()

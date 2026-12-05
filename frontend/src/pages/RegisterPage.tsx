@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
+import type { Usuario } from '../api/types'
 import type { RegistroDatos } from '../auth/AuthContext'
 import { rutaPorRol } from '../auth/rutaPorRol'
 import { useAuth } from '../auth/useAuth'
 import { AuthLayout } from '../components/AuthLayout'
 import { Button } from '../components/ui/Button'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
+import { CheckIcon } from '../components/ui/icons'
+import { Modal } from '../components/ui/Modal'
 import { TextField } from '../components/ui/TextField'
 
 const OBLIGATORIO = 'Este campo es obligatorio.'
@@ -44,6 +47,8 @@ export function RegisterPage() {
   const [errores, setErrores] = useState<Partial<Record<Campo, string>>>({})
   const [errorApi, setErrorApi] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  /** Usuario recién creado: mientras no sea `null` se muestra el modal de éxito. */
+  const [creado, setCreado] = useState<Usuario | null>(null)
   const esVendedor = datos.rol === 'vendedor'
 
   function cambiar<K extends keyof RegistroDatos>(campo: K, valor: RegistroDatos[K]) {
@@ -65,8 +70,8 @@ export function RegisterPage() {
     setErrorApi(null)
     setEnviando(true)
     try {
-      const usuario = await registro(datos)
-      navigate(rutaPorRol(usuario.rol), { replace: true })
+      // La sesión ya está iniciada; el modal de éxito deja continuar a la página del rol (CA-6.30).
+      setCreado(await registro(datos))
     } catch (error) {
       // Los datos escritos se conservan: solo se muestra el error de la API.
       setErrorApi(
@@ -157,6 +162,23 @@ export function RegisterPage() {
           Inicia sesión
         </Link>
       </p>
+
+      {creado && (
+        <Modal
+          tono="exito"
+          titulo="¡Cuenta creada!"
+          descripcion="Tu cuenta quedó lista. Ya puedes usar el marketplace."
+          icono={<CheckIcon className="size-7" />}
+        >
+          <Button
+            data-autofocus
+            className="w-full sm:w-auto"
+            onClick={() => navigate(rutaPorRol(creado.rol), { replace: true })}
+          >
+            Continuar
+          </Button>
+        </Modal>
+      )}
     </AuthLayout>
   )
 }
