@@ -84,7 +84,7 @@ export function PestanaPendientes() {
                 key={anuncio.id}
                 className="flex flex-col gap-4 rounded-xl border border-asfalto-200 bg-white p-4 shadow-card sm:flex-row sm:items-center"
               >
-                <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-asfalto-100 sm:w-36">
+                <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-white sm:w-36">
                   {anuncio.foto_portada ? (
                     <FotoCompleta src={urlFoto(anuncio.foto_portada)} />
                   ) : (
