@@ -52,6 +52,20 @@ describe('detalle del anuncio', () => {
     )
   })
 
+  it('CA-9.8 la galería cambia de foto al pasar el mouse por una miniatura', async () => {
+    simularApi({ 'GET /anuncios/7': () => json(anuncioDetalle()) })
+    renderAt('/anuncios/7')
+    const user = userEvent.setup()
+    await screen.findByRole('img', { name: /foto 1 de 2/ })
+
+    await user.hover(screen.getByRole('button', { name: 'Ver foto 2' }))
+
+    expect(screen.getByRole('img', { name: /foto 2 de 2/ })).toHaveAttribute(
+      'src',
+      expect.stringContaining('/uploads/anuncios/7/b.jpg'),
+    )
+  })
+
   it('CA-9.9 el recuadro de contacto enlaza al vendedor, su teléfono y su email', async () => {
     simularApi({ 'GET /anuncios/7': () => json(anuncioDetalle()) })
     renderAt('/anuncios/7')
