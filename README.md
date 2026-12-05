@@ -6,7 +6,7 @@ Plataforma web de marketplace de vehículos nuevos y usados. Los vendedores publ
 
 Proyecto final de **Tópicos Especiales II** (UTP, FISC, grupo 1GS-242, II semestre 2026): *¿Cómo podemos utilizar IA con multiagentes para acelerar el ciclo completo de desarrollo de software sin sacrificar calidad?*
 
-> Estado: funcionalidades completas (catálogo, comparador, perfil, panel admin y chatbot RAG). Ver el avance en [Issues](../../issues) y [Pull Requests](../../pulls).
+> Estado: funcionalidades completas (catálogo, comparador, favoritos del comprador, perfil, panel admin y chatbot RAG). Ver el avance en [Issues](../../issues) y [Pull Requests](../../pulls).
 
 ## Stack
 
