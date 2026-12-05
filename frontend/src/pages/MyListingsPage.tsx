@@ -10,6 +10,7 @@ import { Button } from '../components/ui/Button'
 import { buttonClasses } from '../components/ui/buttonStyles'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
+import { FotoCompleta } from '../components/ui/FotoCompleta'
 import { CarIcon } from '../components/ui/icons'
 import { Spinner } from '../components/ui/Spinner'
 import { tituloAnuncio } from '../lib/anuncios'
@@ -143,14 +144,9 @@ function FilaAnuncio({ anuncio, onCambio, onEliminado }: FilaAnuncioProps) {
 
   return (
     <li className="flex flex-col gap-4 rounded-xl border border-asfalto-200 bg-white p-4 shadow-card sm:flex-row">
-      <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-white sm:w-48">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-white sm:w-48">
         {anuncio.foto_portada ? (
-          <img
-            src={urlFoto(anuncio.foto_portada)}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover"
-          />
+          <FotoCompleta src={urlFoto(anuncio.foto_portada)} loading="lazy" />
         ) : (
           <div
             aria-hidden="true"

@@ -3,6 +3,7 @@ import type { AnuncioResumen } from '../../api/types'
 import { tituloAnuncio } from '../../lib/anuncios'
 import { urlFoto } from '../../lib/fotos'
 import { formatearKm, formatearPrecio } from '../../lib/formato'
+import { FotoCompleta } from '../ui/FotoCompleta'
 import { CarIcon } from '../ui/icons'
 
 interface TarjetaVehiculoChatProps {
@@ -22,12 +23,7 @@ export function TarjetaVehiculoChat({ anuncio, alNavegar }: TarjetaVehiculoChatP
       >
         <div className="relative flex aspect-[3/2] w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
           {anuncio.foto_portada ? (
-            <img
-              src={urlFoto(anuncio.foto_portada)}
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 size-full object-cover"
-            />
+            <FotoCompleta src={urlFoto(anuncio.foto_portada)} loading="lazy" />
           ) : (
             <span role="img" aria-label="Sin foto" className="text-asfalto-300">
               <CarIcon className="size-10" />
