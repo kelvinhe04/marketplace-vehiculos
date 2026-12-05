@@ -117,10 +117,18 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
   return (
     <div>
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-white shadow-card">
-        <FotoCompleta
-          src={urlFoto(fotos[elegida].url)}
-          alt={`${titulo}, foto ${elegida + 1} de ${fotos.length}`}
-        />
+        {/* Todas las fotos van apiladas y la elegida se cruza con las demás con un fundido. */}
+        {fotos.map((foto, indice) => (
+          <FotoCompleta
+            key={foto.id}
+            src={urlFoto(foto.url)}
+            alt={indice === elegida ? `${titulo}, foto ${indice + 1} de ${fotos.length}` : ''}
+            className={cx(
+              "transition-opacity duration-500 ease-in-out motion-reduce:transition-none",
+              indice === elegida ? "opacity-100" : "opacity-0",
+            )}
+          />
+        ))}
       </div>
       {fotos.length > 1 && (
         <ul className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6">
@@ -134,7 +142,7 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
                 onMouseEnter={() => setElegida(indice)}
                 onFocus={() => setElegida(indice)}
                 className={cx(
-                  "block w-full overflow-hidden rounded-lg border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700",
+                  "block w-full overflow-hidden rounded-lg border-2 transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700",
                   indice === elegida
                     ? "border-senal-500"
                     : "border-transparent opacity-70 hover:opacity-100",
