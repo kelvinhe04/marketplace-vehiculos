@@ -64,6 +64,38 @@
   }
 }
 
+/* Barra de desplazamiento: delgada, de asfalto, y amarilla de señal al pasar el mouse. */
+/* Firefox no entiende ::-webkit-scrollbar; en Chrome y Edge estas dos propiedades anularían el hover. */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-asfalto-600) var(--color-asfalto-100);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-asfalto-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-asfalto-600);
+  border: 3px solid var(--color-asfalto-100);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-senal-500);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--color-senal-600);
+}
+
 @layer utilities {
   .numeros-tabulares {
     font-variant-numeric: tabular-nums lining-nums;
