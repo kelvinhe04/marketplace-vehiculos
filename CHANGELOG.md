@@ -6,7 +6,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Agregado
 
-- En el detalle del anuncio, la foto grande cambia al pasar el mouse por una miniatura (#80).
+- En el detalle del anuncio, la foto grande cambia al pasar el mouse por una miniatura, con un fundido suave de medio segundo (#80, #95).
 - Barra de desplazamiento con la identidad visual: delgada, de asfalto y amarilla al pasar el mouse (#82).
 - Animación de carga: un carro que avanza sobre la línea de calzada y tarjetas de carga con brillo en el catálogo (#83).
 - Animación a pantalla completa al cargar la página, una sola vez: un carro cruza la pantalla durante 1,4 s; no vuelve a aparecer al navegar y se omite con `prefers-reduced-motion` (#86, #89).
