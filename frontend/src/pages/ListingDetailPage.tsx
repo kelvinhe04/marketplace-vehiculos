@@ -131,6 +131,8 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
                 aria-label={`Ver foto ${indice + 1}`}
                 aria-pressed={indice === elegida}
                 onClick={() => setElegida(indice)}
+                onMouseEnter={() => setElegida(indice)}
+                onFocus={() => setElegida(indice)}
                 className={cx(
                   "block w-full overflow-hidden rounded-lg border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700",
                   indice === elegida
