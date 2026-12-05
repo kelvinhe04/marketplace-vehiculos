@@ -96,6 +96,65 @@
   background: var(--color-senal-600);
 }
 
+/* Animaciones de carga: carro sobre la línea de calzada y tarjetas con brillo. */
+@keyframes calzada {
+  to {
+    background-position-x: -28px;
+  }
+}
+
+@keyframes rebote {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+}
+
+@keyframes brillo {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@layer utilities {
+  .anim-calzada {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-senal-500) 0 14px,
+      transparent 14px 28px
+    );
+    background-size: 28px 100%;
+    animation: calzada 0.45s linear infinite;
+  }
+
+  .anim-rebote {
+    animation: rebote 0.5s ease-in-out infinite;
+  }
+
+  .anim-brillo {
+    background-color: var(--color-asfalto-100);
+    background-image: linear-gradient(
+      100deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.7) 50%,
+      transparent 70%
+    );
+    background-size: 200% 100%;
+    animation: brillo 1.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-calzada,
+  .anim-rebote,
+  .anim-brillo {
+    animation: none;
+  }
+}
+
 @layer utilities {
   .numeros-tabulares {
     font-variant-numeric: tabular-nums lining-nums;

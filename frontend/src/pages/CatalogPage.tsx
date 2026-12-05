@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { listarAnuncios, obtenerOpciones } from "../api/catalogo";
 import type { AnuncioResumen, OpcionesFiltro, Pagina } from "../api/types";
 import { TarjetaAnuncio } from "../components/anuncios/TarjetaAnuncio";
+import { TarjetaCarga } from "../components/anuncios/TarjetaCarga";
 import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorMessage } from "../components/ui/ErrorMessage";
@@ -348,7 +349,16 @@ export function CatalogPage() {
           </div>
 
           <div className="mt-6">
-            {cargando && <Spinner />}
+            {cargando && (
+              <>
+                <Spinner />
+                <ul aria-hidden="true" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <TarjetaCarga key={i} />
+                  ))}
+                </ul>
+              </>
+            )}
             {!cargando && resultado?.tipo === "error" && (
               <ErrorMessage
                 message={ERROR_CATALOGO}
