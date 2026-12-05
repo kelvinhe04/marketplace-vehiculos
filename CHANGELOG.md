@@ -34,6 +34,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 - Todas las fotos de vehículos llenan un recuadro 16:9 (`object-cover`), con la misma altura y las esquinas redondeadas iguales en el catálogo, el detalle, el comparador, Mis anuncios, el panel admin y el chat; se recorta un poco el vehículo cuando la proporción de la foto es otra (#71, #73, #75, #78).
 - El modelo de chat de Gemini por defecto es `gemini-3.5-flash-lite` (500 solicitudes por día y 15 por minuto en el plan gratis): `gemini-2.5-flash` responde 404 con claves nuevas. Se recomienda `LLM_MAX_LLAMADAS_DIA=400` (#67).
+- Favicon más legible: fondo amarillo de señal con el carro grande en trazo grueso color asfalto (#91).
 - Las tarjetas del catálogo tienen fotos de la misma altura y el botón "Comparar" es más discreto (#61).
 - Los guardrails del chat incorporan el seguimiento de la revisión de seguridad de #17 (#56).
 - Ajustes de interfaz: las fotos se ven con el vehículo completo y sin marco ni bandas (catálogo y detalle), se quitaron los subrayados y las líneas de calzada del encabezado y de las fotos, y el catálogo tiene una portada con filtros compactos y tarjetas con foto grande (#41, #43, #47).
