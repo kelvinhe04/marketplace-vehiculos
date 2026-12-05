@@ -6,16 +6,28 @@ import { cx } from '../../lib/cx'
 import { useFavoritos } from '../../lib/useFavoritos'
 import { HeartIcon } from '../ui/icons'
 
+/** Solo el icono, sin fondo: sobre la foto va blanco con sombra; sobre fondo claro, gris oscuro. */
 const ESTILO =
-  'flex size-10 items-center justify-center rounded-full bg-white text-asfalto-700 shadow-md ' +
-  'transition-colors hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 ' +
-  'focus-visible:outline-selva-700'
+  'flex size-9 items-center justify-center rounded-full transition duration-200 ' +
+  'hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700'
+
+const SOBRE_FOTO = 'text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.6)] hover:text-red-400'
+const SOBRE_FONDO = 'text-asfalto-600 hover:text-red-600'
 
 /**
  * Corazón para guardar un anuncio en favoritos (RN-97). Lo ven los visitantes (los lleva a
  * iniciar sesión) y los compradores; el vendedor y el admin no lo ven.
  */
-export function BotonFavorito({ id, className }: { id: number; className?: string }) {
+export function BotonFavorito({
+  id,
+  className,
+  sobreFoto = false,
+}: {
+  id: number
+  className?: string
+  /** `true` en las tarjetas, donde el corazón va encima de la foto. */
+  sobreFoto?: boolean
+}) {
   const { usuario, cargando } = useAuth()
   const { ids, alternar } = useFavoritos()
   const location = useLocation()
@@ -39,9 +51,9 @@ export function BotonFavorito({ id, className }: { id: number; className?: strin
           state={{ from }}
           aria-label="Guardar en favoritos"
           title="Inicia sesión para guardar favoritos"
-          className={ESTILO}
+          className={cx(ESTILO, sobreFoto ? SOBRE_FOTO : SOBRE_FONDO)}
         >
-          <HeartIcon className="size-5" />
+          <HeartIcon className="size-6" />
         </Link>
       </div>
     )
@@ -69,9 +81,9 @@ export function BotonFavorito({ id, className }: { id: number; className?: strin
         aria-label={esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}
         title={esFavorito ? 'Quitar de favoritos' : 'Guardar en favoritos'}
         onClick={() => void pulsar()}
-        className={cx(ESTILO, esFavorito && 'text-red-600')}
+        className={cx(ESTILO, esFavorito ? 'text-red-500' : sobreFoto ? SOBRE_FOTO : SOBRE_FONDO, esFavorito && sobreFoto && 'drop-shadow-[0_1px_3px_rgb(0_0_0/0.45)]')}
       >
-        <HeartIcon lleno={esFavorito} className="size-5" />
+        <HeartIcon lleno={esFavorito} className="size-6" />
       </button>
       {error && (
         <p

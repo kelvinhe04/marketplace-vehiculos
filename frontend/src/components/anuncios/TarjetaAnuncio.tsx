@@ -52,7 +52,7 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
           <p className="pr-28 text-sm text-asfalto-500">{anuncio.ubicacion}</p>
         </div>
       </Link>
-      <BotonFavorito id={anuncio.id} className="absolute top-3 right-3" />
+      <BotonFavorito id={anuncio.id} sobreFoto className="absolute top-3 right-3" />
       <BotonComparar id={anuncio.id} etiqueta className="absolute right-3 bottom-3 flex flex-col-reverse items-end" />
     </li>
   )
