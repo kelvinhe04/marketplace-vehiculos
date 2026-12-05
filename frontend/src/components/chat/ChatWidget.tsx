@@ -7,12 +7,12 @@ import { buttonClasses } from '../ui/buttonStyles'
 import { fieldClasses } from '../ui/fieldStyles'
 import { ChatIcon, CloseIcon, SendIcon } from '../ui/icons'
 import { TarjetaVehiculoChat } from './TarjetaVehiculoChat'
-import { TextoConCitas } from './TextoConCitas'
+import { TextoRespuesta } from './TextoRespuesta'
 
 /** En pantallas angostas el panel ocupa casi todo el ancho y tapa la página a la que se navega. */
 const ANCHO_MINIMO_PANEL_LATERAL = 640
 
-const burbuja = 'max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-7 break-words whitespace-pre-wrap'
+const burbuja = 'max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap'
 
 function Entrada({ entrada, alNavegar }: { entrada: EntradaChat; alNavegar: () => void }) {
   if (entrada.tipo === 'usuario') {
@@ -45,7 +45,7 @@ function Entrada({ entrada, alNavegar }: { entrada: EntradaChat; alNavegar: () =
   return (
     <li className="flex max-w-full flex-col items-start gap-3 self-start">
       <p className={cx(burbuja, 'rounded-bl-md bg-white text-asfalto-800 shadow-card')}>
-        <TextoConCitas texto={entrada.texto} alNavegar={alNavegar} />
+        <TextoRespuesta texto={entrada.texto} />
       </p>
       {entrada.vehiculos.length > 0 && (
         <ul aria-label="Vehículos citados" className="w-full space-y-3">
