@@ -54,6 +54,11 @@ function suscribir(oyente: () => void) {
   }
 }
 
+/** Vacía la selección (RN-46): se usa al cerrar la sesión, para que no pase a otra cuenta. */
+export function vaciarSeleccion() {
+  escribir([])
+}
+
 export interface Comparador {
   ids: number[]
   /** Agrega el anuncio; devuelve `false` si ya hay 3 y no cambia la selección. */

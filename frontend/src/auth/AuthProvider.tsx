@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { TOKEN_KEY, get, onUnauthorized, post } from '../api/client'
+import { vaciarSeleccion } from '../lib/comparador'
 import type { AuthRespuesta, Usuario } from '../api/types'
 import { AuthContext, type AuthContextValue, type RegistroDatos } from './AuthContext'
 
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const cerrarSesion = useCallback(
     (destino: string, state?: unknown) => {
       localStorage.removeItem(TOKEN_KEY)
+      vaciarSeleccion()
       setCerrandoSesion(true)
       setUsuario(null)
       setCargando(false)

@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Rol } from '../api/types'
+import { CLAVE_COMPARADOR } from '../lib/comparador'
 import {
   TOKEN,
   conSesion,
@@ -116,6 +117,22 @@ describe('CA-6.22 cerrar sesión', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Encuentra tu próximo vehículo' })).toBeInTheDocument()
     expect(within(menuPrincipal()).queryByText('Ana Castillo')).not.toBeInTheDocument()
     expect(within(menuPrincipal()).getByRole('link', { name: 'Registrarse' })).toBeInTheDocument()
+  })
+
+  it('CA-6.22 vacía la selección para comparar y la barra desaparece', async () => {
+    localStorage.setItem(CLAVE_COMPARADOR, JSON.stringify([7, 12]))
+    await conSesionIniciada('comprador', '/comparar')
+    const user = userEvent.setup()
+    expect(screen.getByRole('region', { name: 'Selección para comparar' })).toBeInTheDocument()
+
+    await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+    // Mientras el modal está abierto la sesión y la selección siguen intactas.
+    expect(JSON.parse(localStorage.getItem(CLAVE_COMPARADOR) ?? '[]')).toEqual([7, 12])
+    await user.click(within(await screen.findByRole('dialog', { name: '¿Cerrar sesión?' })).getByRole('button', { name: 'Salir' }))
+
+    await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })
+    expect(JSON.parse(localStorage.getItem(CLAVE_COMPARADOR) ?? '[]')).toEqual([])
+    expect(screen.queryByRole('region', { name: 'Selección para comparar' })).not.toBeInTheDocument()
   })
 
   it.each([
