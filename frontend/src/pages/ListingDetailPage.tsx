@@ -9,6 +9,7 @@ import { Aviso } from "../components/ui/Aviso";
 import { buttonClasses } from "../components/ui/buttonStyles";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorMessage } from "../components/ui/ErrorMessage";
+import { FotoCompleta } from "../components/ui/FotoCompleta";
 import { CarIcon } from "../components/ui/icons";
 import { Spinner } from "../components/ui/Spinner";
 import {
@@ -115,11 +116,10 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl bg-white shadow-card">
-        <img
+      <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-white shadow-card">
+        <FotoCompleta
           src={urlFoto(fotos[elegida].url)}
           alt={`${titulo}, foto ${elegida + 1} de ${fotos.length}`}
-          className="aspect-[3/2] w-full object-cover"
         />
       </div>
       {fotos.length > 1 && (
@@ -138,11 +138,9 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
                     : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >
-                <img
-                  src={urlFoto(foto.url)}
-                  alt=""
-                  className="aspect-[4/3] w-full object-cover"
-                />
+                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <FotoCompleta src={urlFoto(foto.url)} />
+                </div>
               </button>
             </li>
           ))}

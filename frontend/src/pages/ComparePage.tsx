@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button'
 import { buttonClasses } from '../components/ui/buttonStyles'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
+import { FotoCompleta } from '../components/ui/FotoCompleta'
 import { CarIcon } from '../components/ui/icons'
 import { Spinner } from '../components/ui/Spinner'
 import { COMBUSTIBLES, TIPOS_CARROCERIA, TRANSMISIONES, tituloAnuncio } from '../lib/anuncios'
@@ -180,13 +181,9 @@ function Tabla({
             <td className="w-36 p-4" />
             {anuncios.map((anuncio) => (
               <th key={anuncio.id} scope="col" className="p-4 font-normal">
-                <div className="aspect-[4/3] overflow-hidden rounded-lg bg-white">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-white">
                   {anuncio.foto_portada ? (
-                    <img
-                      src={urlFoto(anuncio.foto_portada)}
-                      alt=""
-                      className="size-full object-cover"
-                    />
+                    <FotoCompleta src={urlFoto(anuncio.foto_portada)} />
                   ) : (
                     <div
                       aria-hidden="true"

@@ -10,6 +10,7 @@ import { Aviso } from '../ui/Aviso'
 import { Button } from '../ui/Button'
 import { buttonClasses } from '../ui/buttonStyles'
 import { EmptyState } from '../ui/EmptyState'
+import { FotoCompleta } from '../ui/FotoCompleta'
 import { ErrorMessage } from '../ui/ErrorMessage'
 import { CarIcon } from '../ui/icons'
 import { DialogoRechazo } from './DialogoRechazo'
@@ -83,13 +84,9 @@ export function PestanaPendientes() {
                 key={anuncio.id}
                 className="flex flex-col gap-4 rounded-xl border border-asfalto-200 bg-white p-4 shadow-card sm:flex-row sm:items-center"
               >
-                <div className="aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-asfalto-100 sm:w-36">
+                <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg bg-asfalto-100 sm:w-36">
                   {anuncio.foto_portada ? (
-                    <img
-                      src={urlFoto(anuncio.foto_portada)}
-                      alt=""
-                      className="size-full object-cover"
-                    />
+                    <FotoCompleta src={urlFoto(anuncio.foto_portada)} />
                   ) : (
                     <div
                       aria-hidden="true"

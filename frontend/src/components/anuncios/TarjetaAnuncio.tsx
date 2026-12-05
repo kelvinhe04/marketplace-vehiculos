@@ -3,6 +3,7 @@ import type { AnuncioResumen } from '../../api/types'
 import { COMBUSTIBLES, TRANSMISIONES, tituloAnuncio } from '../../lib/anuncios'
 import { urlFoto } from '../../lib/fotos'
 import { formatearKm, formatearPrecio } from '../../lib/formato'
+import { FotoCompleta } from '../ui/FotoCompleta'
 import { CarIcon } from '../ui/icons'
 import { BotonComparar } from './BotonComparar'
 import { Placa } from './Placa'
@@ -24,14 +25,9 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
         to={`/anuncios/${anuncio.id}`}
         className="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
       >
-        <div className="relative aspect-[3/2] bg-white">
+        <div className="relative aspect-[3/2] overflow-hidden bg-white">
           {anuncio.foto_portada ? (
-            <img
-              src={urlFoto(anuncio.foto_portada)}
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 size-full object-cover"
-            />
+            <FotoCompleta src={urlFoto(anuncio.foto_portada)} loading="lazy" />
           ) : (
             <div
               aria-hidden="true"
