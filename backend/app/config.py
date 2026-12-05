@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     # LLM del chatbot
     llm_provider: Literal["gemini", "ollama", "groq", "fake"] = "ollama"
     gemini_api_key: str = ""
-    gemini_chat_model: str = "gemini-2.5-flash"
+    gemini_chat_model: str = "gemini-3.5-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-001"
     groq_api_key: str = ""
     groq_chat_model: str = "llama-3.3-70b-versatile"
