@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
 import { CarIcon } from './icons'
 
-/** Duración de la animación; debe coincidir con `--duracion-transicion` en `index.css`. */
+/** Duración de la animación; debe coincidir con los `1.4s` de `index.css` (`anim-transicion`). */
 export const DURACION_TRANSICION_MS = 1400
 
 function prefiereMenosMovimiento() {
@@ -10,36 +9,24 @@ function prefiereMenosMovimiento() {
 }
 
 /**
- * Animación a pantalla completa al cambiar de página: un carro cruza la pantalla sobre la línea de
- * calzada. Es decorativa (no tiene texto, no se anuncia y no bloquea los clics) y no se muestra si
- * la persona prefiere menos movimiento.
+ * Animación a pantalla completa que se muestra una sola vez, cuando carga la página: un carro cruza
+ * la pantalla sobre la línea de calzada. Es decorativa (no tiene texto, no se anuncia y no bloquea
+ * los clics) y no se muestra si la persona prefiere menos movimiento. Al navegar entre páginas no
+ * vuelve a aparecer.
  */
 export function TransicionPagina() {
-  const { pathname } = useLocation()
-  const [rutaVista, setRutaVista] = useState(pathname)
-  const [vuelta, setVuelta] = useState(0)
-  const [visible, setVisible] = useState(false)
-
-  // Al cambiar de ruta (no de filtros ni de página del catálogo) se reinicia la animación.
-  if (pathname !== rutaVista) {
-    setRutaVista(pathname)
-    if (!prefiereMenosMovimiento()) {
-      setVuelta((n) => n + 1)
-      setVisible(true)
-    }
-  }
+  const [visible, setVisible] = useState(() => !prefiereMenosMovimiento())
 
   useEffect(() => {
     if (!visible) return
     const temporizador = setTimeout(() => setVisible(false), DURACION_TRANSICION_MS)
     return () => clearTimeout(temporizador)
-  }, [visible, vuelta])
+  }, [visible])
 
   if (!visible) return null
 
   return (
     <div
-      key={vuelta}
       aria-hidden="true"
       className="anim-transicion pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-asfalto-900"
     >

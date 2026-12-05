@@ -9,7 +9,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 - En el detalle del anuncio, la foto grande cambia al pasar el mouse por una miniatura (#80).
 - Barra de desplazamiento con la identidad visual: delgada, de asfalto y amarilla al pasar el mouse (#82).
 - Animación de carga: un carro que avanza sobre la línea de calzada y tarjetas de carga con brillo en el catálogo (#83).
-- Animación a pantalla completa al cambiar de página: un carro cruza la pantalla durante 1,4 s; se omite con `prefers-reduced-motion` (#86).
+- Animación a pantalla completa al cargar la página, una sola vez: un carro cruza la pantalla durante 1,4 s; no vuelve a aparecer al navegar y se omite con `prefers-reduced-motion` (#86, #89).
 - Fotos del interior y equipamiento más completo en los anuncios de demo; el detalle muestra las características sin bandas blancas en las fotos (#55, #57).
 - Botón "Quitar selección" en la barra del comparador para vaciar los vehículos elegidos (#65).
 - Arquitectura v2 en `docs/arquitectura/diagrama-v2.png` y `.svg` (#21).
