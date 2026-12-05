@@ -181,7 +181,7 @@ function Tabla({
             <td className="w-36 p-4" />
             {anuncios.map((anuncio) => (
               <th key={anuncio.id} scope="col" className="p-4 font-normal">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-white">
+                <div className="relative aspect-video overflow-hidden rounded-lg bg-white">
                   {anuncio.foto_portada ? (
                     <FotoCompleta src={urlFoto(anuncio.foto_portada)} />
                   ) : (

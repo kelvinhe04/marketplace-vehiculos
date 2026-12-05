@@ -116,7 +116,7 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
 
   return (
     <div>
-      <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-white shadow-card">
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-white shadow-card">
         <FotoCompleta
           src={urlFoto(fotos[elegida].url)}
           alt={`${titulo}, foto ${elegida + 1} de ${fotos.length}`}
@@ -138,7 +138,7 @@ function Galeria({ anuncio }: { anuncio: AnuncioDetalle }) {
                     : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                <div className="relative aspect-video w-full overflow-hidden">
                   <FotoCompleta src={urlFoto(foto.url)} />
                 </div>
               </button>
