@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
 import { useComparador } from '../../lib/comparador'
 import { Button } from '../ui/Button'
+import { TrashIcon } from '../ui/icons'
 
 /** Barra fija con la selección para comparar; se ve con al menos 1 anuncio elegido (CA-10.9). */
 export function BarraComparar() {
@@ -25,9 +26,11 @@ export function BarraComparar() {
         <button
           type="button"
           onClick={vaciar}
-          className="text-sm font-semibold text-asfalto-100 underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
+          aria-label="Quitar selección"
+          title="Quitar selección"
+          className="flex size-10 items-center justify-center rounded-lg text-asfalto-100 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
         >
-          Quitar selección
+          <TrashIcon className="size-5" />
         </button>
         <Button
           disabled={ids.length < 2}
