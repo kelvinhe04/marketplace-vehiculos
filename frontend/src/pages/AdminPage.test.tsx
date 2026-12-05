@@ -78,10 +78,63 @@ describe('panel de administración', () => {
     expect(screen.getByRole('link', { name: 'Ver' })).toHaveAttribute('href', '/anuncios/7')
 
     await user.click(screen.getByRole('button', { name: 'Aprobar' }))
+    await user.click(within(await screen.findByRole('dialog', { name: '¿Aprobar este anuncio?' })).getByRole('button', { name: 'Sí, aprobar' }))
 
     expect(await screen.findByText('Anuncio aprobado.')).toBeInTheDocument()
     expect(screen.queryByText('Hyundai Tucson 2019')).not.toBeInTheDocument()
     expect(screen.getByText('No hay anuncios pendientes de revisión.')).toBeInTheDocument()
+  })
+
+  it('CA-12.24 aprobar pide confirmación: muestra el texto y no llama a la API hasta confirmar', async () => {
+    await abrirPanel({
+      'POST /admin/anuncios/7/aprobar': () => json(anuncioDetalle({ estado: 'aprobado' })),
+    })
+    const user = userEvent.setup()
+    await screen.findByText('$16,900')
+
+    await user.click(screen.getByRole('button', { name: 'Aprobar' }))
+
+    const dialogo = await screen.findByRole('dialog', { name: '¿Aprobar este anuncio?' })
+    expect(
+      within(dialogo).getByText('"Hyundai Tucson 2019" se publicará en el catálogo y el asistente podrá recomendarlo.'),
+    ).toBeInTheDocument()
+    expect(within(dialogo).getByRole('button', { name: 'Cancelar' })).toBeInTheDocument()
+    expect(within(dialogo).getByRole('button', { name: 'Sí, aprobar' })).toHaveFocus()
+    expect(llamadasA('POST', '/admin/anuncios/7/aprobar')).toHaveLength(0)
+  })
+
+  it.each(['Cancelar', 'Escape', 'fuera'])('CA-12.24 %s cierra el modal sin aprobar', async (como) => {
+    await abrirPanel({
+      'POST /admin/anuncios/7/aprobar': () => json(anuncioDetalle({ estado: 'aprobado' })),
+    })
+    const user = userEvent.setup()
+    await screen.findByText('$16,900')
+    await user.click(screen.getByRole('button', { name: 'Aprobar' }))
+    const dialogo = await screen.findByRole('dialog', { name: '¿Aprobar este anuncio?' })
+
+    if (como === 'Cancelar') await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    else if (como === 'Escape') await user.keyboard('{Escape}')
+    else await user.click(dialogo.parentElement!)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(llamadasA('POST', '/admin/anuncios/7/aprobar')).toHaveLength(0)
+    expect(screen.getByText('Hyundai Tucson 2019')).toBeInTheDocument()
+  })
+
+  it('CA-12.24 en la pestaña Anuncios también pide confirmación antes de aprobar', async () => {
+    await abrirPanel({
+      'POST /admin/anuncios/7/aprobar': () => json(anuncioDetalle({ estado: 'aprobado' })),
+    })
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('tab', { name: 'Anuncios' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Aprobar' }))
+    expect(llamadasA('POST', '/admin/anuncios/7/aprobar')).toHaveLength(0)
+    await user.click(within(await screen.findByRole('dialog', { name: '¿Aprobar este anuncio?' })).getByRole('button', { name: 'Sí, aprobar' }))
+
+    await waitFor(() => expect(llamadasA('POST', '/admin/anuncios/7/aprobar')).toHaveLength(1))
+    const fila = screen.getByRole('link', { name: 'Hyundai Tucson 2019' }).closest('tr')!
+    await waitFor(() => expect(within(fila).getByText('Aprobado')).toBeInTheDocument())
   })
 
   it('CA-12.17 sin pendientes muestra el mensaje vacío', async () => {

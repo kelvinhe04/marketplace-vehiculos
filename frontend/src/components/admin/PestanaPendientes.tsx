@@ -10,6 +10,7 @@ import { Aviso } from '../ui/Aviso'
 import { Button } from '../ui/Button'
 import { buttonClasses } from '../ui/buttonStyles'
 import { EmptyState } from '../ui/EmptyState'
+import { ModalAprobar } from './ModalAprobar'
 import { FotoCompleta } from '../ui/FotoCompleta'
 import { ErrorMessage } from '../ui/ErrorMessage'
 import { CarIcon } from '../ui/icons'
@@ -26,6 +27,7 @@ export function PestanaPendientes() {
   const [error, setError] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState<number | null>(null)
   const [rechazando, setRechazando] = useState<AnuncioAdmin | null>(null)
+  const [aprobando, setAprobando] = useState<AnuncioAdmin | null>(null)
 
   const carga = useCarga<Pagina<AnuncioAdmin>>(
     (signal) =>
@@ -116,7 +118,7 @@ export function PestanaPendientes() {
                   <Button
                     size="sm"
                     disabled={ocupado === anuncio.id}
-                    onClick={() => void aprobar(anuncio)}
+                    onClick={() => setAprobando(anuncio)}
                   >
                     Aprobar
                   </Button>
@@ -136,6 +138,18 @@ export function PestanaPendientes() {
       )}
 
       {pagina && <Paginacion pagina={pagina} onCambiar={setPage} />}
+
+      {aprobando && (
+        <ModalAprobar
+          titulo={tituloAnuncio(aprobando)}
+          onCancelar={() => setAprobando(null)}
+          onConfirmar={() => {
+            const anuncio = aprobando
+            setAprobando(null)
+            void aprobar(anuncio)
+          }}
+        />
+      )}
 
       {rechazando && (
         <DialogoRechazo
