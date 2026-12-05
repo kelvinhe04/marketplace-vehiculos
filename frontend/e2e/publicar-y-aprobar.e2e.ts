@@ -70,6 +70,7 @@ test('E2E-2: registrar un vendedor, publicar un anuncio y que el admin lo aprueb
   // 5. El admin lo aprueba desde "Pendientes".
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()
   await page.getByRole('dialog', { name: '¿Cerrar sesión?' }).getByRole('button', { name: 'Salir' }).click()
+  await page.getByRole('dialog', { name: 'Sesión cerrada' }).getByRole('button', { name: 'Aceptar' }).click()
   await iniciarSesion(page, EMAIL_ADMIN, SEED_ADMIN_PASSWORD)
   await expect(page).toHaveURL(/\/admin$/)
   await page.getByRole('tab', { name: 'Pendientes' }).click()

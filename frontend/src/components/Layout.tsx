@@ -7,7 +7,7 @@ import { ChatWidget } from './chat/ChatWidget'
 import { Button } from './ui/Button'
 import { buttonClasses } from './ui/buttonStyles'
 import { TransicionPagina } from './ui/TransicionPagina'
-import { CarIcon, LogoutIcon, PlusIcon } from './ui/icons'
+import { CarIcon, CheckIcon, LogoutIcon, PlusIcon } from './ui/icons'
 import { Modal } from './ui/Modal'
 
 const linkBase =
@@ -54,6 +54,7 @@ function Marca({ className }: { className?: string }) {
 export function Layout() {
   const { usuario, cargando, logout } = useAuth()
   const [confirmandoSalida, setConfirmandoSalida] = useState(false)
+  const [sesionCerrada, setSesionCerrada] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
@@ -221,9 +222,24 @@ export function Layout() {
             onClick={() => {
               setConfirmandoSalida(false)
               logout()
+              setSesionCerrada(true)
             }}
           >
             Salir
+          </Button>
+        </Modal>
+      )}
+
+      {sesionCerrada && (
+        <Modal
+          tono="exito"
+          titulo="Sesión cerrada"
+          descripcion="Cerraste sesión correctamente. ¡Hasta pronto!"
+          icono={<CheckIcon className="size-7" />}
+          onCerrar={() => setSesionCerrada(false)}
+        >
+          <Button data-autofocus className="w-full sm:w-auto" onClick={() => setSesionCerrada(false)}>
+            Aceptar
           </Button>
         </Modal>
       )}
