@@ -25,7 +25,7 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
         to={`/anuncios/${anuncio.id}`}
         className="group flex flex-1 flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-selva-700"
       >
-        <div className="relative aspect-[3/2] overflow-hidden bg-white">
+        <div className="relative aspect-video overflow-hidden bg-white">
           {anuncio.foto_portada ? (
             <FotoCompleta src={urlFoto(anuncio.foto_portada)} loading="lazy" />
           ) : (

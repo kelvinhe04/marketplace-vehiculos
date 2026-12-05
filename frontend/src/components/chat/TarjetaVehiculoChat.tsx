@@ -21,7 +21,7 @@ export function TarjetaVehiculoChat({ anuncio, alNavegar }: TarjetaVehiculoChatP
         onClick={alNavegar}
         className="group flex items-center gap-3 p-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-selva-700"
       >
-        <div className="relative flex aspect-[3/2] w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+        <div className="relative flex aspect-video w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
           {anuncio.foto_portada ? (
             <FotoCompleta src={urlFoto(anuncio.foto_portada)} loading="lazy" />
           ) : (
