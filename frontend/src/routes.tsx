@@ -2,10 +2,12 @@ import { Outlet, type RouteObject } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { Layout } from './components/Layout'
+import { FavoritosProvider } from './lib/FavoritosProvider'
 import { AdminPage } from './pages/AdminPage'
 import { CatalogPage } from './pages/CatalogPage'
 import { ComparePage } from './pages/ComparePage'
 import { EditListingPage } from './pages/EditListingPage'
+import { FavoritesPage } from './pages/FavoritesPage'
 import { ListingDetailPage } from './pages/ListingDetailPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyListingsPage } from './pages/MyListingsPage'
@@ -25,7 +27,9 @@ export const routes: RouteObject[] = [
   {
     element: (
       <AuthProvider>
-        <Outlet />
+        <FavoritosProvider>
+          <Outlet />
+        </FavoritosProvider>
       </AuthProvider>
     ),
     children: [
@@ -47,6 +51,14 @@ export const routes: RouteObject[] = [
           { path: 'login', element: <LoginPage /> },
           { path: 'registro', element: <RegisterPage /> },
           { path: 'vendedores/:id', element: <SellerProfilePage /> },
+          {
+            path: 'favoritos',
+            element: (
+              <ProtectedRoute rol="comprador">
+                <FavoritesPage />
+              </ProtectedRoute>
+            ),
+          },
           {
             path: 'mis-anuncios',
             element: (

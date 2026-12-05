@@ -6,6 +6,7 @@ import { formatearKm, formatearPrecio } from '../../lib/formato'
 import { FotoCompleta } from '../ui/FotoCompleta'
 import { CarIcon } from '../ui/icons'
 import { BotonComparar } from './BotonComparar'
+import { BotonFavorito } from './BotonFavorito'
 import { Placa } from './Placa'
 
 const etiqueta = (lista: ReadonlyArray<{ value: string; label: string }>, valor: string) =>
@@ -51,6 +52,7 @@ export function TarjetaAnuncio({ anuncio }: { anuncio: AnuncioResumen }) {
           <p className="pr-28 text-sm text-asfalto-500">{anuncio.ubicacion}</p>
         </div>
       </Link>
+      <BotonFavorito id={anuncio.id} className="absolute top-3 right-3" />
       <BotonComparar id={anuncio.id} etiqueta className="absolute right-3 bottom-3 flex flex-col-reverse items-end" />
     </li>
   )
