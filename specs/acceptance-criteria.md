@@ -90,6 +90,7 @@ Valen para todos los criterios **[UI]** y **[E2E]**.
 - [ ] **CA-6.29** [UI] Dada una sesión iniciada, cuando se pulsa "Cerrar sesión", entonces se abre un modal (`role="dialog"`) con el título `¿Cerrar sesión?`, el texto `Tendrás que iniciar sesión de nuevo para publicar anuncios o guardar favoritos.` y los botones "Cancelar" y "Salir"; la sesión sigue iniciada hasta que se pulsa "Salir". "Cancelar", la tecla Escape y un clic fuera del modal lo cierran sin cerrar la sesión.
 - [ ] **CA-6.30** [UI] Dado un registro exitoso, entonces se abre un modal (`role="dialog"`) con el título `¡Cuenta creada!`, el texto `Tu cuenta quedó lista. Ya puedes usar el marketplace.` y el botón "Continuar"; solo se puede salir con "Continuar" (no se cierra con Escape ni con un clic fuera).
 - [ ] **CA-6.31** [UI] Dado cualquiera de los dos modales abiertos, entonces el foco pasa al botón principal del modal y el resto de la página no recibe clics mientras está abierto.
+- [ ] **CA-6.32** [UI] Dado que se confirmó "Salir" en el modal de CA-6.29, entonces la sesión se cierra (CA-6.22) y se abre un modal de éxito (`role="dialog"`) con el título `Sesión cerrada`, el texto `Cerraste sesión correctamente. ¡Hasta pronto!` y el botón "Aceptar"; "Aceptar", la tecla Escape y un clic fuera lo cierran. No aparece cuando la sesión se cierra porque el token venció (CA-6.25).
 
 ### Fuera de alcance
 
