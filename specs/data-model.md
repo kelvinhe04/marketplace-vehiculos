@@ -22,6 +22,8 @@ erDiagram
     usuarios ||--o{ anuncios : "publica"
     anuncios ||--o{ fotos : "tiene"
     anuncios ||--o| anuncio_embeddings : "se indexa en"
+    usuarios ||--o{ favoritos : "guarda"
+    anuncios ||--o{ favoritos : "es guardado en"
 
     usuarios {
         integer id PK
@@ -71,6 +73,12 @@ erDiagram
         vector(768) embedding
         text contenido
         timestamptz actualizado_en
+    }
+
+    favoritos {
+        integer usuario_id PK, FK
+        integer anuncio_id PK, FK
+        timestamptz creado_en
     }
 ```
 
@@ -146,6 +154,16 @@ No hay restricción única sobre (`anuncio_id`, `orden`): la renumeración al bo
 
 Solo tienen fila los anuncios `aprobado` o `pausado` (RN-67).
 
+### `favoritos`
+
+| Columna | Tipo | Nulo | Default | Restricciones y notas |
+|---|---|---|---|---|
+| `usuario_id` | `integer` | No | — | PK (compuesta) y FK → `usuarios.id`, `ON DELETE CASCADE` |
+| `anuncio_id` | `integer` | No | — | PK (compuesta) y FK → `anuncios.id`, `ON DELETE CASCADE` |
+| `creado_en` | `timestamptz` | No | `now()` | Cuándo se guardó. Ordena "Mis favoritos" |
+
+Un comprador no puede guardar dos veces el mismo anuncio (la PK compuesta lo impide). Solo los compradores tienen filas (RN-93), lo valida la API.
+
 ## Relaciones
 
 | Relación | Cardinalidad | Al borrar el padre |
@@ -153,6 +171,8 @@ Solo tienen fila los anuncios `aprobado` o `pausado` (RN-67).
 | `usuarios` → `anuncios` (`vendedor_id`) | Un vendedor tiene 0 o más anuncios; cada anuncio tiene un vendedor | `RESTRICT` (los usuarios no se borran) |
 | `anuncios` → `fotos` (`anuncio_id`) | Un anuncio tiene de 0 a 10 fotos (RN-29) | `CASCADE`. La API borra antes los archivos del almacenamiento (RN-28) |
 | `anuncios` → `anuncio_embeddings` (`anuncio_id`) | Un anuncio tiene 0 o 1 embedding | `CASCADE` |
+| `usuarios` → `favoritos` (`usuario_id`) | Un comprador guarda 0 o más anuncios | `CASCADE` |
+| `anuncios` → `favoritos` (`anuncio_id`) | Un anuncio puede estar en los favoritos de 0 o más compradores | `CASCADE` |
 
 ## Índices
 
@@ -164,6 +184,7 @@ Solo tienen fila los anuncios `aprobado` o `pausado` (RN-67).
 | `ix_anuncios_precio` | `anuncios` | `precio` | Filtro y orden por precio |
 | `ix_anuncios_marca` | `anuncios` | `lower(marca)` | Filtro por marca |
 | `ix_fotos_anuncio_id_orden` | `fotos` | `anuncio_id`, `orden` | Portada y galería |
+| `ix_favoritos_usuario_id_creado_en` | `favoritos` | `usuario_id`, `creado_en DESC` | "Mis favoritos" |
 
 `anuncio_embeddings` no tiene índice vectorial (HNSW o IVFFlat): con decenas de anuncios la búsqueda exacta es inmediata, y un índice aproximado puede devolver menos resultados cuando se combina con filtros (RN-73).
 
@@ -210,3 +231,4 @@ Cada tabla se crea en la migración del issue que la usa primero:
 | #7 | Tablas `anuncios` y `fotos` |
 | #8 | Extensión `unaccent` (`CREATE EXTENSION IF NOT EXISTS unaccent`) |
 | #15 | Tabla `anuncio_embeddings` |
+| #97 | Tabla `favoritos` |

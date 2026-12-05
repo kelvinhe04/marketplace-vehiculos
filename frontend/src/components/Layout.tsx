@@ -112,6 +112,13 @@ export function Layout() {
                   Comparar
                 </NavLink>
               </li>
+              {usuario?.rol === 'comprador' && (
+                <li>
+                  <NavLink to="/favoritos" className={navLinkClass}>
+                    Favoritos
+                  </NavLink>
+                </li>
+              )}
               {usuario?.rol === 'vendedor' && (
                 <li>
                   <NavLink to="/mis-anuncios" className={navLinkClass}>

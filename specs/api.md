@@ -30,6 +30,7 @@ API REST del backend (FastAPI). Este documento es el contrato entre `backend-dev
   | Público | Cualquiera, con o sin token. El token se ignora, salvo en `GET /api/anuncios/{id}` |
   | Autenticado | Cualquier usuario activo con token válido |
   | Vendedor | Usuario con rol `vendedor` |
+  | Comprador | Usuario con rol `comprador` |
   | Dueño | El vendedor dueño del anuncio. El rol que tiene acceso es `vendedor`: un comprador o el admin reciben 403 por rol, exista o no el anuncio. Otro vendedor recibe 404 si el anuncio no es público y 403 si lo es (RN-26) |
   | Admin | Usuario con rol `admin` |
 
@@ -291,6 +292,9 @@ Todos los campos son obligatorios excepto `caracteristicas`. Los campos que no e
 | #10 | GET | `/api/anuncios/comparar` | Público |
 | #11 | GET | `/api/vendedores/{id}` | Público |
 | #11 | GET | `/api/me/anuncios` | Vendedor |
+| #97 | GET | `/api/me/favoritos` | Comprador |
+| #97 | PUT | `/api/me/favoritos/{anuncio_id}` | Comprador |
+| #97 | DELETE | `/api/me/favoritos/{anuncio_id}` | Comprador |
 | #12 | GET | `/api/admin/resumen` | Admin |
 | #12 | GET | `/api/admin/anuncios` | Admin |
 | #12 | POST | `/api/admin/anuncios/{id}/aprobar` | Admin |
@@ -658,6 +662,40 @@ Todos los anuncios del vendedor autenticado, en cualquier estado, los más nuevo
   ```
 
 - **Errores:** 401, 403 (comprador o admin).
+
+---
+
+## #97 — Favoritos
+
+### `GET /api/me/favoritos`
+
+Los anuncios públicos que el comprador guardó, el guardado más recientemente primero (RN-96). Sin paginación.
+
+- **Acceso:** Comprador.
+- **Response 200:** arreglo de `AnuncioResumen` (vacío si no tiene favoritos).
+- **Errores:** 401, 403 (vendedor o admin).
+
+### `PUT /api/me/favoritos/{anuncio_id}`
+
+Guarda un anuncio público como favorito. Si ya lo era, no cambia nada (RN-94 y RN-95).
+
+- **Acceso:** Comprador.
+- **Response 204:** sin cuerpo.
+- **Errores:**
+
+  | Código | Cuándo | `detail` |
+  |---|---|---|
+  | 401, 403 | Sin sesión; vendedor o admin | Ver "Errores" |
+  | 404 | El anuncio no existe o no es público | `Anuncio no encontrado.` |
+  | 422 | `anuncio_id` no es un entero | Ver "Mensajes de validación" |
+
+### `DELETE /api/me/favoritos/{anuncio_id}`
+
+Quita un anuncio de los favoritos. Si no era favorito, responde igual (RN-95).
+
+- **Acceso:** Comprador.
+- **Response 204:** sin cuerpo.
+- **Errores:** 401, 403, 422.
 
 ---
 

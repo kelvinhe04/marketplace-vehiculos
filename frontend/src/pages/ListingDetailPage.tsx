@@ -4,6 +4,7 @@ import { obtenerAnuncio } from "../api/anuncios";
 import { ApiError } from "../api/client";
 import type { AnuncioDetalle } from "../api/types";
 import { BotonComparar } from "../components/anuncios/BotonComparar";
+import { BotonFavorito } from "../components/anuncios/BotonFavorito";
 import { Placa } from "../components/anuncios/Placa";
 import { Aviso } from "../components/ui/Aviso";
 import { buttonClasses } from "../components/ui/buttonStyles";
@@ -255,7 +256,12 @@ function Detalle({ anuncio }: { anuncio: AnuncioDetalle }) {
             </p>
           </header>
 
-          {anuncio.estado === "aprobado" && <BotonComparar id={anuncio.id} />}
+          {anuncio.estado === "aprobado" && (
+            <div className="flex items-center gap-3">
+              <BotonComparar id={anuncio.id} />
+              <BotonFavorito id={anuncio.id} />
+            </div>
+          )}
 
           <section
             aria-labelledby="contacto"
