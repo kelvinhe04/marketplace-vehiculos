@@ -11,7 +11,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 - Animación de carga: un carro que avanza sobre la línea de calzada y tarjetas de carga con brillo en el catálogo (#83).
 - Animación a pantalla completa al cargar la página, una sola vez: un carro cruza la pantalla durante 1,4 s; no vuelve a aparecer al navegar y se omite con `prefers-reduced-motion` (#86, #89).
 - Fotos del interior y equipamiento más completo en los anuncios de demo; el detalle muestra las características sin bandas blancas en las fotos (#55, #57).
-- Botón "Quitar selección" en la barra del comparador para vaciar los vehículos elegidos (#65).
+- Botón con icono de papelera en la barra del comparador para vaciar los vehículos elegidos (#65, #93).
 - Arquitectura v2 en `docs/arquitectura/diagrama-v2.png` y `.svg` (#21).
 - Pruebas E2E con Playwright (Chromium) de 5 flujos: buscar y filtrar el catálogo, registrar un vendedor y publicar un anuncio que el admin aprueba, comparar 2 vehículos, chat con recomendaciones y chat que bloquea un prompt injection. `npm run e2e` prepara una base aparte (`*_e2e`: migraciones, semilla y reindexación con `LLM_PROVIDER=fake`) y corre los flujos; el CI tiene un job propio que guarda capturas y traces si un flujo falla (#19).
 - Interfaz del chat: botón flotante "Abrir asistente" en todas las páginas, panel con la conversación (se conserva al navegar y empieza vacía al recargar), contador de 500 caracteres, citas `[#ID]` como enlaces al detalle, tarjetas de los vehículos recomendados, aviso aparte para los mensajes bloqueados y mensajes de error para 429, 503 y falta de conexión (#18).
