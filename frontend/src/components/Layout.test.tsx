@@ -2,6 +2,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { get } from '../api/client'
 import type { Rol } from '../api/types'
 import { CLAVE_COMPARADOR } from '../lib/comparador'
 import {
@@ -227,5 +228,53 @@ describe('CA-6.29 modal de confirmación al cerrar sesión', () => {
 
     await user.keyboard('{Escape}')
     expect(boton).toHaveFocus()
+  })
+})
+
+describe('CA-6.32 modal de sesión cerrada', () => {
+  async function salir() {
+    await conSesionIniciada('comprador')
+    const user = userEvent.setup()
+    await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+    await user.click(within(await screen.findByRole('dialog', { name: '¿Cerrar sesión?' })).getByRole('button', { name: 'Salir' }))
+    return user
+  }
+
+  it('CA-6.32 después de pulsar Salir se muestra el modal de éxito y la sesión ya está cerrada', async () => {
+    await salir()
+
+    const dialogo = await screen.findByRole('dialog', { name: 'Sesión cerrada' })
+    expect(within(dialogo).getByText('Cerraste sesión correctamente. ¡Hasta pronto!')).toBeInTheDocument()
+    expect(within(dialogo).getByRole('button', { name: 'Aceptar' })).toHaveFocus()
+    expect(localStorage.getItem(TOKEN)).toBeNull()
+    expect(screen.queryByRole('dialog', { name: '¿Cerrar sesión?' })).not.toBeInTheDocument()
+  })
+
+  it.each(['Aceptar', 'Escape', 'fuera'])('CA-6.32 se cierra con %s', async (como) => {
+    const user = await salir()
+    const dialogo = await screen.findByRole('dialog', { name: 'Sesión cerrada' })
+
+    if (como === 'Aceptar') await user.click(within(dialogo).getByRole('button', { name: 'Aceptar' }))
+    else if (como === 'Escape') await user.keyboard('{Escape}')
+    else await user.click(dialogo.parentElement!)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('CA-6.32 no aparece cuando la sesión se cierra porque el token venció', async () => {
+    localStorage.setItem(TOKEN, 'tok-3')
+    simularApi({
+      'GET /auth/me': () => json(usuario('comprador')),
+      'GET /anuncios': () => json({ detail: 'Sesión inválida o expirada.' }, 401),
+    })
+    renderAt('/')
+    await within(menuPrincipal()).findByText('Ana Castillo')
+
+    await act(async () => {
+      await get('/anuncios').catch(() => undefined)
+    })
+
+    await screen.findByText('Tu sesión expiró. Inicia sesión de nuevo.')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
