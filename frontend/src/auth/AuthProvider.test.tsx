@@ -3,6 +3,7 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { get } from '../api/client'
+import { CLAVE_COMPARADOR } from '../lib/comparador'
 import {
   TOKEN,
   conSesion,
@@ -49,6 +50,7 @@ describe('CA-6.25 token expirado durante el uso', () => {
       'GET /auth/me': () => json(usuario('comprador')),
       'GET /anuncios': () => json({ detail: 'Sesión inválida o expirada.' }, 401),
     })
+    localStorage.setItem(CLAVE_COMPARADOR, JSON.stringify([7, 12]))
     const router = renderAt('/')
     await within(menuPrincipal()).findByText('Ana Castillo')
 
@@ -59,6 +61,8 @@ describe('CA-6.25 token expirado durante el uso', () => {
     expect(await screen.findByText(SESION_EXPIRO)).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/login')
     expect(localStorage.getItem(TOKEN)).toBeNull()
+    // La selección para comparar tampoco pasa a la siguiente cuenta (RN-46).
+    expect(JSON.parse(localStorage.getItem(CLAVE_COMPARADOR) ?? '[]')).toEqual([])
   })
 
   it('CA-6.25 después del aviso se puede iniciar sesión de nuevo y volver a la página donde estaba', async () => {

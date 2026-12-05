@@ -175,7 +175,7 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
 ## 9. Comparador (#10)
 
 - **RN-45.** Se comparan entre 2 y 3 anuncios públicos distintos. Menos de 2, más de 3 o IDs repetidos → 400. Si alguno no existe o no es público → 404. Los anuncios se devuelven en el orden en que se pidieron.
-- **RN-46.** La selección para comparar se guarda en el navegador (`localStorage`), con un máximo de 3 anuncios. No se guarda en el servidor.
+- **RN-46.** La selección para comparar se guarda en el navegador (`localStorage`), con un máximo de 3 anuncios. No se guarda en el servidor. Se vacía al cerrar la sesión (con "Salir" o porque el token venció), para que no pase a la siguiente cuenta que inicie sesión en ese navegador.
 
 ## 10. Perfil de vendedor y "Mis anuncios" (#11)
 
