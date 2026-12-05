@@ -88,6 +88,19 @@ describe('selección para comparar', () => {
     expect(seleccion()).toEqual([7, 5, 3])
   })
 
+  it('CA-10.9 la barra permite quitar toda la selección', async () => {
+    localStorage.setItem(CLAVE_COMPARADOR, JSON.stringify([7, 5]))
+    conCatalogo()
+    renderAt('/')
+    const user = userEvent.setup()
+    await screen.findByRole('link', { name: /Hyundai Tucson 2019/ })
+
+    await user.click(screen.getByRole('button', { name: 'Quitar selección' }))
+
+    expect(seleccion()).toEqual([])
+    expect(screen.queryByRole('region', { name: 'Selección para comparar' })).not.toBeInTheDocument()
+  })
+
   it('CA-10.9 la barra aparece con 1 anuncio, con el botón desactivado hasta tener 2', async () => {
     conCatalogo()
     const vista = renderAt('/')

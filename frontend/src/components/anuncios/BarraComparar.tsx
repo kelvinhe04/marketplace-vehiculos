@@ -4,7 +4,7 @@ import { Button } from '../ui/Button'
 
 /** Barra fija con la selección para comparar; se ve con al menos 1 anuncio elegido (CA-10.9). */
 export function BarraComparar() {
-  const { ids } = useComparador()
+  const { ids, vaciar } = useComparador()
   const navigate = useNavigate()
   if (ids.length === 0) return null
 
@@ -21,12 +21,21 @@ export function BarraComparar() {
         <p className="text-sm text-asfalto-100">
           {ids.length === 1 ? '1 vehículo seleccionado' : `${ids.length} vehículos seleccionados`}
         </p>
+        <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={vaciar}
+          className="text-sm font-semibold text-asfalto-100 underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-senal-400"
+        >
+          Quitar selección
+        </button>
         <Button
           disabled={ids.length < 2}
           onClick={() => navigate(`/comparar?ids=${ids.join(',')}`)}
         >
           Comparar ({ids.length})
         </Button>
+        </div>
       </div>
     </div>
     </>
