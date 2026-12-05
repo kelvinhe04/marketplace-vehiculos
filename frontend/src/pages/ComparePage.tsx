@@ -174,7 +174,7 @@ function Tabla({
 
   return (
     <div className="overflow-x-auto rounded-xl border border-asfalto-200 bg-white shadow-card">
-      <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+      <table className="w-full min-w-[40rem] table-fixed border-collapse text-left text-sm">
         <caption className="sr-only">Comparación de vehículos</caption>
         <thead>
           <tr className="border-b border-asfalto-200 align-top">
