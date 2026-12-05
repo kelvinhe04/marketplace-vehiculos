@@ -27,6 +27,7 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
   | Publicar anuncios | No | No | Sí | No |
   | Editar, pausar, reanudar y eliminar un anuncio, y cambiar sus fotos | No | No | Solo los suyos | No |
   | Ver "Mis anuncios" | No | No | Sí | No |
+  | Guardar y quitar favoritos, y ver "Mis favoritos" | No | Sí | No | No |
   | Ver el detalle de un anuncio no público | No | No | Solo los suyos | Todos |
   | Aprobar, rechazar y retirar anuncios | No | No | No | Sí |
   | Ver usuarios, activarlos y desactivarlos, ver el resumen | No | No | No | Sí |
@@ -472,3 +473,11 @@ Reglas que la aplicación debe cumplir. Cada regla tiene un número fijo (`RN-n`
     | `SEED_ADMIN_PASSWORD` | #13 | 8 a 128 caracteres, distinta de `SEED_PASSWORD`. La lee solo el script de seed | Ninguno: el seed la exige | RN-54 |
     | `LLM_MAX_LLAMADAS_DIA` | #17 | Entero ≥ 1 | Sin valor: sin tope | RN-91 |
     | `PROXIES_CONFIABLES` | #17 | Entero ≥ 0 | `0` | RN-84 |
+
+## 18. Favoritos (#97)
+
+- **RN-93.** Solo los compradores tienen favoritos: pueden guardar un anuncio público y quitarlo. Un vendedor o el admin reciben 403 y un visitante 401.
+- **RN-94.** Solo se puede guardar un anuncio público (RN-11). Si el anuncio no existe o no es público, responde 404 `Anuncio no encontrado.`, igual que el detalle (RN-13).
+- **RN-95.** Guardar un anuncio que ya es favorito no cambia nada y responde igual (204). Quitar un anuncio que no es favorito también responde 204. No se revisa si el anuncio existe al quitarlo.
+- **RN-96.** "Mis favoritos" devuelve solo los favoritos que hoy son públicos, el guardado más recientemente primero, sin paginación. Un favorito cuyo anuncio deja de ser público (pausado, retirado o vendedor inactivo) no aparece, pero se conserva y reaparece si el anuncio vuelve a ser público (igual que RN-14). Si el anuncio se elimina, se borran sus favoritos.
+- **RN-97.** En la interfaz, el botón de corazón (en las tarjetas y en el detalle) lo ven los visitantes y los compradores. Un visitante que lo pulsa va a `/login` y, al iniciar sesión, vuelve a la página donde estaba. Un vendedor o el admin no lo ven. El enlace "Favoritos" del menú y la ruta `/favoritos` son solo para el comprador.

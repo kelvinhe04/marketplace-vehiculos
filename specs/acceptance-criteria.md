@@ -313,6 +313,44 @@ El botón "Comparar" del detalle es parte de #10 (CA-10.7).
 
 ---
 
+## #97 — Favoritos del comprador
+
+- **Outcome:** O1
+- **Historia:** Como comprador, quiero guardar anuncios como favoritos y verlos después, para no tener que buscarlos de nuevo y para que mi cuenta tenga sentido.
+- **Reglas:** RN-93 a RN-97 (y RN-10 para los permisos).
+
+### Criterios de aceptación — API
+
+- [ ] **CA-97.1** [API] Dado un comprador con sesión y un anuncio público, cuando llama a `PUT /api/me/favoritos/{id}`, entonces responde 204 y el anuncio aparece en `GET /api/me/favoritos`.
+- [ ] **CA-97.2** [API] Dado un anuncio que ya es favorito, cuando se vuelve a guardar, entonces responde 204 y `GET /api/me/favoritos` lo devuelve una sola vez.
+- [ ] **CA-97.3** [API] Dado un anuncio favorito, cuando el comprador llama a `DELETE /api/me/favoritos/{id}`, entonces responde 204 y deja de aparecer; y si no era favorito, responde 204 igual.
+- [ ] **CA-97.4** [API] Dado un anuncio que no existe o que no es público (parametrizado: `pendiente`, `rechazado`, `pausado`, `retirado` y de un vendedor inactivo), cuando el comprador llama a `PUT /api/me/favoritos/{id}`, entonces responde 404 `Anuncio no encontrado.` y no se crea ninguna fila.
+- [ ] **CA-97.5** [API] Dado un comprador con 3 favoritos guardados en momentos distintos, cuando llama a `GET /api/me/favoritos`, entonces recibe los 3 como `AnuncioResumen`, el guardado más recientemente primero.
+- [ ] **CA-97.6** [API] Dado un favorito cuyo anuncio se pausa, cuando el comprador llama a `GET /api/me/favoritos`, entonces no aparece; y cuando el anuncio se reanuda, vuelve a aparecer.
+- [ ] **CA-97.7** [API] Dados dos compradores, cuando cada uno guarda anuncios distintos, entonces cada uno solo ve los suyos.
+- [ ] **CA-97.8** [API] Dado un vendedor o el admin, cuando llaman a cualquiera de los tres endpoints, entonces responde 403 `No tienes permiso para realizar esta acción.`; y sin token, 401 `No autenticado.`
+- [ ] **CA-97.9** [API] Dado un favorito, cuando el vendedor elimina el anuncio, entonces el favorito se borra con él y `GET /api/me/favoritos` no falla.
+- [ ] **CA-97.10** [API] Dado `PUT /api/me/favoritos/abc`, entonces responde 422 con el mensaje de validación de `anuncio_id`.
+
+### Criterios de aceptación — Interfaz
+
+- [ ] **CA-97.11** [UI] Dado un comprador con sesión, cuando mira el catálogo o el detalle, entonces cada tarjeta y el detalle tienen un botón de corazón con `aria-label` "Guardar en favoritos" (vacío) o "Quitar de favoritos" (lleno, si ya es favorito).
+- [ ] **CA-97.12** [UI] Dado un comprador, cuando pulsa el corazón de un anuncio, entonces se llama a `PUT /api/me/favoritos/{id}`, el corazón pasa a lleno y, al pulsarlo de nuevo, se llama a `DELETE` y vuelve a vacío, sin recargar la página.
+- [ ] **CA-97.13** [UI] Dado un comprador, entonces el menú tiene el enlace "Favoritos" que lleva a `/favoritos`.
+- [ ] **CA-97.14** [UI] Dado `/favoritos`, cuando carga, entonces muestra una tarjeta como las del catálogo por cada favorito, con el corazón lleno; al quitar uno, la tarjeta desaparece de la lista.
+- [ ] **CA-97.15** [UI] Dado un comprador sin favoritos, cuando abre `/favoritos`, entonces ve `Aún no tienes favoritos.` y el botón "Ver catálogo".
+- [ ] **CA-97.16** [UI] Dado un visitante sin sesión, cuando pulsa el corazón de un anuncio, entonces va a `/login` y, al iniciar sesión como comprador, vuelve a la página donde estaba.
+- [ ] **CA-97.17** [UI] Dado un vendedor o el admin, entonces no ven el corazón ni el enlace "Favoritos"; y si abren `/favoritos`, se les redirige como en CA-6.24.
+- [ ] **CA-97.18** [UI] Dado un visitante sin sesión que abre `/favoritos`, entonces va a `/login` (como CA-6.23).
+- [ ] **CA-97.19** [UI] Dado que la API falla al guardar o quitar un favorito, entonces el corazón vuelve a su estado anterior y se muestra el `detail` de la respuesta.
+
+### Fuera de alcance
+
+- Listas o carpetas de favoritos, notas, avisos por cambio de precio y compartir favoritos.
+- Favoritos para vendedores o el admin.
+
+---
+
 ## #12 — Panel administrativo
 
 - **Outcome:** O6

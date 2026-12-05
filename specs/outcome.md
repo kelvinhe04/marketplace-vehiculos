@@ -30,6 +30,7 @@ El proyecto se desarrolla con **ODD (Outcome-Driven Development)**: primero se d
 - Publicación, edición y administración de anuncios (con fotos) por parte de vendedores.
 - Búsqueda, filtros y comparación de modelos por marca, año, precio, kilometraje y características.
 - Perfiles de vendedores y panel administrativo para la gestión de publicaciones.
+- Favoritos del comprador: guardar anuncios y verlos después en "Mis favoritos".
 - Chatbot de IA (RAG sobre el catálogo, con proveedor de modelo intercambiable: Gemini API, Ollama local o Groq) que recomienda y compara vehículos, con protección contra prompt injection.
 - Desarrollo orientado por resultados (ODD) y guiado por especificaciones (SDD), con agentes de IA, pruebas automáticas y CI/CD.
 
