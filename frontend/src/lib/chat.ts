@@ -38,6 +38,19 @@ export function construirHistorial(entradas: EntradaChat[]): MensajeHistorial[] 
     }))
 }
 
+/**
+ * Texto de una respuesta tal como se ve: sin las citas `[#ID]` (la API las exige y las valida, pero
+ * la interfaz las oculta; los vehículos están en las tarjetas de abajo) y sin el espacio que las
+ * precedía. Se conservan los saltos de línea.
+ */
+export function quitarCitas(texto: string): string {
+  // `[^\S\n]` es "espacio en blanco que no es un salto de línea".
+  return texto
+    .replace(/[^\S\n]*\[#\d+\]/g, '')
+    .replace(/[^\S\n]+([.,;:!?])/g, '$1')
+    .replace(/[^\S\n]+$/gm, '')
+}
+
 export type TrozoTexto = { tipo: 'texto'; texto: string } | { tipo: 'cita'; id: number }
 
 /** Separa un texto en trozos de texto y citas `[#ID]`. */

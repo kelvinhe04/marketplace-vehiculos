@@ -3,7 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { AnuncioResumen, RespuestaChat } from '../../api/types'
-import { construirHistorial, partirCitas, type EntradaChat } from '../../lib/chat'
+import { construirHistorial, partirCitas, quitarCitas, type EntradaChat } from '../../lib/chat'
 import {
   fetchMock,
   instalarApiSimulada,
@@ -218,6 +218,12 @@ describe('construirHistorial', () => {
 })
 
 describe('partirCitas', () => {
+  it('quita las citas y el espacio que las precede, sin tocar los saltos de línea', () => {
+    expect(quitarCitas('Te sirve el Tucson [#12], y también el Rio [#7].')).toBe('Te sirve el Tucson, y también el Rio.')
+    expect(quitarCitas('Opciones:\n\nTucson [#12]: $16,900.\nRio [#7]: $11,900.')).toBe('Opciones:\n\nTucson: $16,900.\nRio: $11,900.')
+    expect(quitarCitas('Sin citas [#x]')).toBe('Sin citas [#x]')
+  })
+
   it('separa el texto de las citas [#ID]', () => {
     expect(partirCitas('Mira el [#12] y el [#7].')).toEqual([
       { tipo: 'texto', texto: 'Mira el ' },
@@ -231,12 +237,12 @@ describe('partirCitas', () => {
 })
 
 describe('CA-18.5 respuesta con vehículos', () => {
-  it('CA-18.5 muestra el texto con las citas como enlaces y una tarjeta por vehículo', async () => {
+  it('CA-18.5 oculta las citas del texto, conserva los saltos de línea y muestra una tarjeta por vehículo', async () => {
     simularApi({
       'POST /chat': () =>
         json(
           respuesta({
-            respuesta: 'Te recomiendo el [#12] Hyundai Tucson 2019. También el [#7].',
+            respuesta: 'Te recomiendo estos dos:\n\nHyundai Tucson 2019 [#12]: $16,900.\nKia Sportage 2018 [#7]: $15,500.',
             vehiculos: [
               vehiculo(),
               vehiculo({ id: 7, marca: 'Kia', modelo: 'Sportage', anio: 2018, precio: 15500, kilometraje: 90000, foto_portada: null }),
@@ -249,8 +255,10 @@ describe('CA-18.5 respuesta con vehículos', () => {
     await escribirYEnviar(user, 'un SUV')
 
     const lista = screen.getByRole('log', { name: 'Conversación' })
-    expect(await within(lista).findByRole('link', { name: '[#12]' })).toHaveAttribute('href', '/anuncios/12')
-    expect(within(lista).getByRole('link', { name: '[#7]' })).toHaveAttribute('href', '/anuncios/7')
+    const burbuja = (await within(lista).findByText(/Te recomiendo estos dos/)).closest('p')!
+    expect(burbuja.textContent).toBe('Te recomiendo estos dos:\n\nHyundai Tucson 2019: $16,900.\nKia Sportage 2018: $15,500.')
+    expect(within(lista).queryByText(/\[#/)).not.toBeInTheDocument()
+    expect(within(lista).queryByRole('link', { name: /^\[#/ })).not.toBeInTheDocument()
 
     const tarjetas = within(within(lista).getByRole('list', { name: 'Vehículos citados' })).getAllByRole('link')
     expect(tarjetas).toHaveLength(2)

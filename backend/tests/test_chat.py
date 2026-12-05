@@ -488,6 +488,7 @@ def test_el_prompt_de_sistema_tiene_las_siete_reglas() -> None:
     assert "[#12]" in PROMPT_SISTEMA
     assert "150 palabras" in PROMPT_SISTEMA
     assert "texto plano" in PROMPT_SISTEMA
+    assert "en su propia línea" in PROMPT_SISTEMA
 
 
 def test_la_descripcion_con_saltos_de_linea_queda_en_una_sola_linea(
