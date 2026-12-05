@@ -196,13 +196,39 @@
   }
 }
 
+/* Modales: el fondo aparece con un fundido y la caja sube con un leve zoom. */
+@keyframes modal-fondo {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-caja {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.96);
+  }
+}
+
+@layer utilities {
+  .anim-modal-fondo {
+    animation: modal-fondo 0.15s ease-out;
+  }
+
+  .anim-modal {
+    animation: modal-caja 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-calzada,
   .anim-rebote,
   .anim-brillo,
   .anim-transicion,
   .anim-conducir,
-  .anim-calzada-rapida {
+  .anim-calzada-rapida,
+  .anim-modal-fondo,
+  .anim-modal {
     animation: none;
   }
 }

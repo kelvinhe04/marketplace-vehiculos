@@ -60,6 +60,14 @@ export function HeartIcon({ className, lleno = false }: IconProps & { lleno?: bo
   )
 }
 
+export function LogoutIcon({ className }: IconProps) {
+  return (
+    <Icono className={className}>
+      <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 8l4 4-4 4M20 12H9" />
+    </Icono>
+  )
+}
+
 export function ChatIcon({ className }: IconProps) {
   return (
     <Icono className={className}>

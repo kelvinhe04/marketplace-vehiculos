@@ -108,6 +108,7 @@ describe('CA-6.22 cerrar sesión', () => {
     const user = userEvent.setup()
 
     await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+    await user.click(within(await screen.findByRole('dialog', { name: '¿Cerrar sesión?' })).getByRole('button', { name: 'Salir' }))
 
     expect(await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(localStorage.getItem(TOKEN)).toBeNull()
@@ -128,6 +129,7 @@ describe('CA-6.22 cerrar sesión', () => {
       const user = userEvent.setup()
 
       await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+    await user.click(within(await screen.findByRole('dialog', { name: '¿Cerrar sesión?' })).getByRole('button', { name: 'Salir' }))
 
       expect(await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })).toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/')
@@ -140,6 +142,7 @@ describe('CA-6.22 cerrar sesión', () => {
     const router = await conSesionIniciada('vendedor')
     const user = userEvent.setup()
     await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+    await user.click(within(await screen.findByRole('dialog', { name: '¿Cerrar sesión?' })).getByRole('button', { name: 'Salir' }))
     await within(menuPrincipal()).findByRole('link', { name: 'Iniciar sesión' })
 
     await user.click(within(menuPrincipal()).getByRole('link', { name: 'Iniciar sesión' }))
@@ -150,5 +153,62 @@ describe('CA-6.22 cerrar sesión', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/login')
+  })
+})
+
+describe('CA-6.29 modal de confirmación al cerrar sesión', () => {
+  it('CA-6.29 muestra el modal con su texto y la sesión sigue iniciada hasta pulsar Salir', async () => {
+    await conSesionIniciada('comprador')
+    const user = userEvent.setup()
+
+    await user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+
+    const dialogo = await screen.findByRole('dialog', { name: '¿Cerrar sesión?' })
+    expect(
+      within(dialogo).getByText('Tendrás que iniciar sesión de nuevo para publicar anuncios o guardar favoritos.'),
+    ).toBeInTheDocument()
+    expect(within(dialogo).getByRole('button', { name: 'Cancelar' })).toBeInTheDocument()
+    expect(within(dialogo).getByRole('button', { name: 'Salir' })).toHaveFocus()
+    expect(localStorage.getItem(TOKEN)).toBe('tok-3')
+  })
+
+  it('CA-6.29 Cancelar, Escape y un clic fuera cierran el modal sin cerrar la sesión', async () => {
+    await conSesionIniciada('comprador')
+    const user = userEvent.setup()
+    const abrir = () => user.click(within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' }))
+    const cerrado = () => expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await abrir()
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+    cerrado()
+
+    await abrir()
+    await screen.findByRole('dialog')
+    await user.keyboard('{Escape}')
+    cerrado()
+
+    await abrir()
+    await user.click((await screen.findByRole('dialog')).parentElement!)
+    cerrado()
+
+    expect(localStorage.getItem(TOKEN)).toBe('tok-3')
+    expect(within(menuPrincipal()).getByText('Ana Castillo')).toBeInTheDocument()
+  })
+
+  it('CA-6.31 el foco da la vuelta dentro del modal y vuelve al botón al cerrarlo', async () => {
+    await conSesionIniciada('comprador')
+    const user = userEvent.setup()
+    const boton = within(menuPrincipal()).getByRole('button', { name: 'Cerrar sesión' })
+
+    await user.click(boton)
+    const dialogo = await screen.findByRole('dialog')
+    expect(within(dialogo).getByRole('button', { name: 'Salir' })).toHaveFocus()
+    await user.tab()
+    expect(within(dialogo).getByRole('button', { name: 'Cancelar' })).toHaveFocus()
+    await user.tab()
+    expect(within(dialogo).getByRole('button', { name: 'Salir' })).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(boton).toHaveFocus()
   })
 })

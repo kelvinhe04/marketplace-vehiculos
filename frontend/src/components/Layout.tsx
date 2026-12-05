@@ -4,9 +4,11 @@ import { useAuth } from '../auth/useAuth'
 import { cx } from '../lib/cx'
 import { BarraComparar } from './anuncios/BarraComparar'
 import { ChatWidget } from './chat/ChatWidget'
+import { Button } from './ui/Button'
 import { buttonClasses } from './ui/buttonStyles'
 import { TransicionPagina } from './ui/TransicionPagina'
-import { CarIcon, PlusIcon } from './ui/icons'
+import { CarIcon, LogoutIcon, PlusIcon } from './ui/icons'
+import { Modal } from './ui/Modal'
 
 const linkBase =
   'block rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors ' +
@@ -51,6 +53,7 @@ function Marca({ className }: { className?: string }) {
 
 export function Layout() {
   const { usuario, cargando, logout } = useAuth()
+  const [confirmandoSalida, setConfirmandoSalida] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
 
@@ -167,7 +170,11 @@ export function Layout() {
                       </span>
                     </li>
                     <li>
-                      <button type="button" onClick={logout} className={navLinkButtonClass}>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmandoSalida(true)}
+                        className={navLinkButtonClass}
+                      >
                         Cerrar sesión
                       </button>
                     </li>
@@ -198,6 +205,28 @@ export function Layout() {
       </header>
 
       <TransicionPagina />
+
+      {confirmandoSalida && (
+        <Modal
+          titulo="¿Cerrar sesión?"
+          descripcion="Tendrás que iniciar sesión de nuevo para publicar anuncios o guardar favoritos."
+          icono={<LogoutIcon className="size-7" />}
+          onCerrar={() => setConfirmandoSalida(false)}
+        >
+          <Button variant="secondary" onClick={() => setConfirmandoSalida(false)}>
+            Cancelar
+          </Button>
+          <Button
+            data-autofocus
+            onClick={() => {
+              setConfirmandoSalida(false)
+              logout()
+            }}
+          >
+            Salir
+          </Button>
+        </Modal>
+      )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Outlet />
