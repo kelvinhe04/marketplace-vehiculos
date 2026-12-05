@@ -34,6 +34,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- Los mensajes del chat tienen más separación: más espacio entre mensajes, mayor interlineado y más aire entre la respuesta y las tarjetas de vehículos (#109).
 - Todas las fotos de vehículos llenan un recuadro 16:9 (`object-cover`), con la misma altura y las esquinas redondeadas iguales en el catálogo, el detalle, el comparador, Mis anuncios, el panel admin y el chat; se recorta un poco el vehículo cuando la proporción de la foto es otra (#71, #73, #75, #78).
 - El modelo de chat de Gemini por defecto es `gemini-3.5-flash-lite` (500 solicitudes por día y 15 por minuto en el plan gratis): `gemini-2.5-flash` responde 404 con claves nuevas. Se recomienda `LLM_MAX_LLAMADAS_DIA=400` (#67).
 - Favicon más legible: fondo amarillo de señal con el carro grande en trazo grueso color asfalto (#91).
