@@ -5,6 +5,7 @@ import { cx } from '../lib/cx'
 import { BarraComparar } from './anuncios/BarraComparar'
 import { ChatWidget } from './chat/ChatWidget'
 import { buttonClasses } from './ui/buttonStyles'
+import { TransicionPagina } from './ui/TransicionPagina'
 import { CarIcon, PlusIcon } from './ui/icons'
 
 const linkBase =
@@ -188,6 +189,8 @@ export function Layout() {
           </nav>
         </div>
       </header>
+
+      <TransicionPagina />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <Outlet />

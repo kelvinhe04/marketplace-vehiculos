@@ -147,10 +147,62 @@
   }
 }
 
+/* Transición a pantalla completa entre páginas (1,4 s; ver DURACION_TRANSICION_MS). */
+@keyframes transicion {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes conducir {
+  0% {
+    transform: translateX(-18rem);
+  }
+  100% {
+    transform: translateX(calc(100vw + 2rem));
+  }
+}
+
+@keyframes calzada-rapida {
+  to {
+    background-position-x: -64px;
+  }
+}
+
+@layer utilities {
+  .anim-transicion {
+    animation: transicion 1.4s ease-in-out forwards;
+  }
+
+  .anim-conducir {
+    animation: conducir 1.4s cubic-bezier(0.45, 0, 0.55, 1) forwards;
+  }
+
+  .anim-calzada-rapida {
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--color-senal-500) 0 36px,
+      transparent 36px 64px
+    );
+    background-size: 64px 100%;
+    animation: calzada-rapida 0.3s linear infinite;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-calzada,
   .anim-rebote,
-  .anim-brillo {
+  .anim-brillo,
+  .anim-transicion,
+  .anim-conducir,
+  .anim-calzada-rapida {
     animation: none;
   }
 }
