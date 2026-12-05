@@ -6,7 +6,7 @@ Plataforma web de marketplace de vehículos nuevos y usados. Los vendedores publ
 
 Proyecto final de **Tópicos Especiales II** (UTP, FISC, grupo 1GS-242, II semestre 2026): *¿Cómo podemos utilizar IA con multiagentes para acelerar el ciclo completo de desarrollo de software sin sacrificar calidad?*
 
-> Estado: en desarrollo. Ver el avance en [Issues](../../issues) y [Pull Requests](../../pulls).
+> Estado: funcionalidades completas (catálogo, comparador, perfil, panel admin y chatbot RAG). Ver el avance en [Issues](../../issues) y [Pull Requests](../../pulls).
 
 ## Stack
 
@@ -34,12 +34,13 @@ El proyecto sigue **ODD → SDD → desarrollo con un equipo de agentes de IA**:
 | Documento | Contenido |
 |---|---|
 | [`specs/outcome.md`](specs/outcome.md) | Problema, outcomes, alcance y criterios de éxito |
-| [`specs/architecture.md`](specs/architecture.md) | Diagrama y decisiones de arquitectura |
+| [`specs/architecture.md`](specs/architecture.md) | Diagrama y decisiones de arquitectura (versión final: [`docs/arquitectura/diagrama-v2.png`](docs/arquitectura/diagrama-v2.png)) |
 | [`specs/data-model.md`](specs/data-model.md), [`specs/business-rules.md`](specs/business-rules.md), [`specs/api.md`](specs/api.md), [`specs/acceptance-criteria.md`](specs/acceptance-criteria.md) | Modelo de datos, reglas de negocio, contrato de la API y criterios de aceptación |
 | [`specs/agents.md`](specs/agents.md) | Equipo de agentes, roles y flujo |
 | [`specs/ai-log.md`](specs/ai-log.md) | AI Development Log |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historial de cambios |
 | [`docs/plan.md`](docs/plan.md) | Plan completo del proyecto |
+| [`docs/presentacion.md`](docs/presentacion.md) | Láminas y guion de la presentación (4 minutos) |
 
 ## Cómo correrlo en local
 
