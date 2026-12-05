@@ -6,6 +6,10 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Agregado
 
+- En el detalle del anuncio, la foto grande cambia al pasar el mouse por una miniatura (#80).
+- Barra de desplazamiento con la identidad visual: delgada, de asfalto y amarilla al pasar el mouse (#82).
+- Animación de carga: un carro que avanza sobre la línea de calzada y tarjetas de carga con brillo en el catálogo (#83).
+- Animación a pantalla completa al cambiar de página: un carro cruza la pantalla durante 1,4 s; se omite con `prefers-reduced-motion` (#86).
 - Fotos del interior y equipamiento más completo en los anuncios de demo; el detalle muestra las características sin bandas blancas en las fotos (#55, #57).
 - Botón "Quitar selección" en la barra del comparador para vaciar los vehículos elegidos (#65).
 - Arquitectura v2 en `docs/arquitectura/diagrama-v2.png` y `.svg` (#21).
@@ -28,6 +32,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- Todas las fotos de vehículos llenan un recuadro 16:9 (`object-cover`), con la misma altura y las esquinas redondeadas iguales en el catálogo, el detalle, el comparador, Mis anuncios, el panel admin y el chat; se recorta un poco el vehículo cuando la proporción de la foto es otra (#71, #73, #75, #78).
 - El modelo de chat de Gemini por defecto es `gemini-3.5-flash-lite` (500 solicitudes por día y 15 por minuto en el plan gratis): `gemini-2.5-flash` responde 404 con claves nuevas. Se recomienda `LLM_MAX_LLAMADAS_DIA=400` (#67).
 - Las tarjetas del catálogo tienen fotos de la misma altura y el botón "Comparar" es más discreto (#61).
 - Los guardrails del chat incorporan el seguimiento de la revisión de seguridad de #17 (#56).
