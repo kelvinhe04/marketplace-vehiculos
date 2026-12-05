@@ -15,6 +15,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { ErrorMessage } from '../ui/ErrorMessage'
 import { Select } from '../ui/Select'
 import { DialogoRechazo } from './DialogoRechazo'
+import { ModalAprobar } from './ModalAprobar'
 import { formatearFecha, useCarga } from './carga'
 import { EstadoCarga, Paginacion } from './utiles'
 
@@ -32,6 +33,7 @@ export function PestanaAnuncios() {
   const [error, setError] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState<number | null>(null)
   const [rechazando, setRechazando] = useState<AnuncioAdmin | null>(null)
+  const [aprobando, setAprobando] = useState<AnuncioAdmin | null>(null)
 
   const carga = useCarga<Pagina<AnuncioAdmin>>(
     (signal) => listarAnunciosAdmin({ estado, page, page_size: TAMANO_PAGINA }, signal),
@@ -127,13 +129,7 @@ export function PestanaAnuncios() {
                           <Button
                             size="sm"
                             disabled={ocupado === anuncio.id}
-                            onClick={() =>
-                              void ejecutar(
-                                anuncio,
-                                () => aprobarAnuncio(anuncio.id),
-                                'No se pudo aprobar el anuncio. Intenta de nuevo.',
-                              )
-                            }
+                            onClick={() => setAprobando(anuncio)}
                           >
                             Aprobar
                           </Button>
@@ -167,6 +163,22 @@ export function PestanaAnuncios() {
       )}
 
       {pagina && <Paginacion pagina={pagina} onCambiar={setPage} />}
+
+      {aprobando && (
+        <ModalAprobar
+          titulo={tituloAnuncio(aprobando)}
+          onCancelar={() => setAprobando(null)}
+          onConfirmar={() => {
+            const anuncio = aprobando
+            setAprobando(null)
+            void ejecutar(
+              anuncio,
+              () => aprobarAnuncio(anuncio.id),
+              'No se pudo aprobar el anuncio. Intenta de nuevo.',
+            )
+          }}
+        />
+      )}
 
       {rechazando && (
         <DialogoRechazo

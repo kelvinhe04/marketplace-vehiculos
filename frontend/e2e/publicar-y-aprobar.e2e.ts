@@ -82,6 +82,7 @@ test('E2E-2: registrar un vendedor, publicar un anuncio y que el admin lo aprueb
     await siguiente.click()
   }
   await pendiente.getByRole('button', { name: 'Aprobar' }).click()
+  await page.getByRole('dialog', { name: '¿Aprobar este anuncio?' }).getByRole('button', { name: 'Sí, aprobar' }).click()
   await expect(page.getByText('Anuncio aprobado.')).toBeVisible()
 
   // 6. Ahora aparece en el catálogo y su detalle muestra los datos del vendedor.
