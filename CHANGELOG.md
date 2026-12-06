@@ -6,6 +6,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Agregado
 
+- Láminas de la presentación en `docs/presentacion.pptx` (5 láminas con guion y minutaje en las notas) y `docs/presentacion.md` actualizado al formato que pide el PDF: diagramas v1 y v2, equipo de agentes, AI Development Log, resultados y demo (#21).
 - Un solo modal de confirmación para toda la app: retirar, desactivar usuario, pausar, eliminar y quitar foto ya no usan el cuadro gris del navegador, y el diálogo de rechazo usa el mismo modal; se ven y se comportan igual que "Cerrar sesión" y "Aprobar" (#115).
 - Modal de confirmación al aprobar un anuncio en el panel de admin ("¿Aprobar este anuncio?", con "Cancelar" y "Sí, aprobar"), tanto en la pestaña Pendientes como en Anuncios (#113).
 - Modal de confirmación al cerrar sesión ("Cancelar" / "Salir"), modal de éxito al cerrarla ("Sesión cerrada" con "Aceptar") y modal de éxito al crear la cuenta ("¡Cuenta creada!" con "Continuar"), accesibles: foco atrapado y Escape o clic fuera solo en los de cerrar sesión (#103, #107).
