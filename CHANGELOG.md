@@ -54,6 +54,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Corregido
 
+- Chat: al llegar la respuesta del asistente, la lista deja arriba el último mensaje del usuario en vez de saltar a las tarjetas del final; mientras espera sigue mostrando el final (#131).
 - La selección para comparar se vacía al cerrar la sesión (con "Salir" o porque el token venció) y ya no pasa a la siguiente cuenta que inicie sesión en ese navegador (#105).
 - En el comparador, las columnas de los vehículos tienen el mismo ancho y las fotos el mismo tamaño (#101).
 - El asistente responde en texto plano: ya no aparecen asteriscos de Markdown en las respuestas (#63).
