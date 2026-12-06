@@ -37,6 +37,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- `specs/architecture.md`: se documenta la versión 2 (final) de la arquitectura, con lo que cambió respecto a la v1, las capas y el flujo del chat; el README ya no dice que el director hace el merge, sino el orquestador con el CI en verde; las cifras de las láminas 3 y 5 y de `docs/presentacion.md` quedan al día (#21).
 - Arquitectura v2 y presentación al día: el chatbot RAG dentro del backend, el LLM Google Gemini (`gemini-3.5-flash-lite`, embeddings `gemini-embedding-001`), lámina 1 rediseñada con tarjetas, el cambio del LLM en la lista de la lámina 2 y las cifras de la lámina 3 (122 commits, 48 del orquestador) (#133).
 - La lámina 2 explica el cambio del chatbot en palabras sencillas (#129).
 - La lámina 4 muestra las tres columnas del AI log con etiquetas claras ("Pedí", "La IA generó" y "Decidí yo") (#127).

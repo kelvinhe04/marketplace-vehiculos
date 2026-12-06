@@ -45,11 +45,11 @@ Quedan 10 segundos de margen.
 
 ## Lámina 3 — Cómo se construyó con agentes (0:35)
 
-**En pantalla:** 57 issues, 61 Pull Requests, 122 commits (cada uno con el nombre del agente que lo hizo), los 5 agentes y la gráfica de commits por agente.
+**En pantalla:** 64 issues, 71 Pull Requests, 125 commits (cada uno con el nombre del agente que lo hizo), los 5 agentes y la gráfica de commits por agente.
 
 - Metodología ODD → SDD: outcomes medibles y specs en `specs/` antes de programar.
 - Agentes: `analista`, `backend-dev`, `frontend-dev`, `qa-tester` y `revisor`. Claude Code es el orquestador y yo soy el director: defino, reviso y decido; el orquestador hace el merge con el CI en verde (decisión del director del 29/11, regla 4 del `CLAUDE.md`).
-- Los 48 commits del `orquestador` son los que hizo la sesión principal directamente.
+- Los 51 commits del `orquestador` son los que hizo la sesión principal directamente.
 
 **Decir:** "La IA escribe; yo defino, reviso y decido qué entra a `main`."
 
@@ -61,7 +61,7 @@ Quedan 10 segundos de margen.
 
 ## Lámina 5 — Resultados y cierre (0:30)
 
-**En pantalla:** 689 pruebas de backend (pytest), 285 de frontend (Vitest), 5 flujos E2E con Playwright, 262 criterios de aceptación, CI en cada Pull Request y el aprendizaje.
+**En pantalla:** 689 pruebas de backend (pytest), 286 de frontend (Vitest), 5 flujos E2E con Playwright, 263 criterios de aceptación, CI en cada Pull Request y el aprendizaje.
 
 - Aprendizaje: dividir el trabajo en roles y exigir specs antes del código mantiene a la IA dentro del alcance; los guardrails y la revisión humana siguen siendo necesarios.
 

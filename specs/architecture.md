@@ -46,4 +46,36 @@ El backend debe ejecutarse con un solo worker de `uvicorn`: el límite de petici
 
 ## Versión 2 (final)
 
-Se documenta al cierre del proyecto (issue #21) si la arquitectura cambió durante el desarrollo.
+![Diagrama de arquitectura v2](../docs/arquitectura/diagrama-v2.png)
+
+Fuente editable: `docs/arquitectura/diagrama-v2.svg`.
+
+### Qué cambió de la v1 a la v2
+
+| Cambio | Detalle |
+|---|---|
+| Fotos en disco local | Las fotos pasan de un servicio externo (S3 o Cloudinary) al disco local (`backend/uploads/`). El soporte de Cloudinary sigue en el código como opción, sin usarse |
+| El chatbot es parte del backend | Deja de ser un bloque aparte: es un módulo del backend (`services/chat/`), no un servicio desplegado por separado. El diagrama muestra sus pasos: guardrails de entrada (anti prompt injection), recuperación (filtros y similitud con pgvector), prompt de catálogo (solo anuncios aprobados) y validación de la salida (solo citas `[#ID]` de anuncios recuperados) |
+| LLM: Google Gemini | La demo usa Gemini (`gemini-3.5-flash-lite` para el chat y `gemini-embedding-001` para los embeddings de 768 dimensiones). El código conserva `LLM_PROVIDER` (`gemini`, `ollama`, `groq` o `fake`), pero el diagrama muestra solo el que se usa |
+| Favoritos del comprador | Se suman los favoritos: los anuncios que el comprador guarda, en la base de datos |
+| Ejecución local | La demo corre en local (Vite, `uvicorn` y PostgreSQL con pgvector en Docker); no hay despliegue en la nube |
+
+### Capas
+
+| Capa | Componentes | Tecnología |
+|---|---|---|
+| Usuarios | Comprador (busca, compara, favoritos), vendedor (publica, gestiona), administrador (modera) | Navegador web |
+| Frontend | Catálogo, filtros y detalle; comparador (hasta 3); publicar y mis anuncios; panel admin y chat flotante | React + Vite + TypeScript |
+| Backend | Auth y roles (JWT), anuncios y comparador, moderación, fotos y el chatbot RAG (guardrails de entrada, recuperación, prompt de catálogo y validación de salida) | FastAPI + SQLAlchemy |
+| Datos | Anuncios, favoritos y embeddings (768 dimensiones) | PostgreSQL 17 + pgvector |
+| LLM | Generación de las respuestas del chat y embeddings | Google Gemini |
+
+### Flujo del chat
+
+1. El frontend envía el mensaje a `POST /api/chat`.
+2. El backend revisa la pregunta con los guardrails de entrada (si detecta un ataque, responde con un mensaje fijo y no llama al LLM).
+3. Recupera anuncios aprobados del catálogo con filtros y similitud en pgvector.
+4. Arma el prompt solo con esos anuncios y llama a Gemini.
+5. Valida la respuesta (solo cita anuncios recuperados y no filtra el prompt); si no pasa, devuelve un resumen fijo de los anuncios encontrados.
+
+Las decisiones de la v1 siguen vigentes (monolito modular, pgvector dentro de PostgreSQL, un solo worker de `uvicorn`), salvo el almacenamiento de las fotos y el LLM de la demo descritos arriba.
