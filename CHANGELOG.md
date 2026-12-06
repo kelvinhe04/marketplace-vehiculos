@@ -37,6 +37,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- La lámina 2 explica el cambio del chatbot en palabras sencillas (#129).
 - La lámina 4 muestra las tres columnas del AI log con etiquetas claras ("Pedí", "La IA generó" y "Decidí yo") (#127).
 - La lámina 2 lista solo cambios reales de la arquitectura (fotos en disco local, chat como servicio del backend y favoritos) y la lámina 4 quita una frase sobre un solo agente (#125).
 - Ajustes a las láminas y al diagrama v2: el diagrama v2 ya no incluye la franja de cómo se construyó (el equipo de agentes va en la lámina 3), la lámina 2 cuenta qué cambió de la v1 a la v2, la lámina 4 explica qué es el AI log, la lámina 5 no lleva capturas y la demo se reduce al catálogo y al chat (#123).

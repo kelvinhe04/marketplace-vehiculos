@@ -37,7 +37,7 @@ Quedan 10 segundos de margen.
 **En pantalla:** `docs/arquitectura/diagrama-v1.png` y `diagrama-v2.png`, y la lista de qué cambió de la v1 a la v2.
 
 - Las fotos pasan de S3 o Cloudinary a disco local.
-- El chat se detalla como un servicio del backend: guardrails de entrada, recuperación, prompt de catálogo y validación de salida.
+- El chatbot deja de ser un bloque aparte: pasa a ser parte del backend y el diagrama muestra sus pasos (revisar la pregunta, buscar anuncios y validar la respuesta).
 - Se suman los favoritos del comprador.
 
 **Decir:** "Si el modelo falla o se sale del catálogo, la validación lo descarta y responde con los anuncios recuperados."
