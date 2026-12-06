@@ -109,7 +109,6 @@ describe('mis anuncios', () => {
   })
 
   it('CA-11.9 elimina solo si se confirma', async () => {
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
     await abrir([gestion(5, 'pendiente'), gestion(6, 'pendiente', { marca: 'Ford', modelo: 'Ka' })], {
       'DELETE /anuncios/5': () => new Response(null, { status: 204 }),
     })
@@ -117,10 +116,15 @@ describe('mis anuncios', () => {
     const boton = () => filaDe('Kia Rio 2020').getByRole('button', { name: 'Eliminar' })
 
     await user.click(boton())
-    expect(confirmar).toHaveBeenCalledWith('¿Eliminar este anuncio? Esta acción no se puede deshacer.')
+    let dialogo = await screen.findByRole('dialog', { name: '¿Eliminar este anuncio?' })
+    expect(within(dialogo).getByText('Esta acción no se puede deshacer.')).toBeInTheDocument()
+    await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(llamadasA('DELETE', '/anuncios/5')).toHaveLength(0)
 
     await user.click(boton())
+    dialogo = await screen.findByRole('dialog', { name: '¿Eliminar este anuncio?' })
+    await user.click(within(dialogo).getByRole('button', { name: 'Sí, eliminar' }))
     await vi.waitFor(() => expect(screen.queryByText('Kia Rio 2020')).not.toBeInTheDocument())
     expect(llamadasA('DELETE', '/anuncios/5')).toHaveLength(1)
     expect(screen.getByText('Ford Ka 2020')).toBeInTheDocument()

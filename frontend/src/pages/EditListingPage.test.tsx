@@ -1,5 +1,5 @@
 /** Pruebas de `/anuncios/:id/editar` — criterios CA-7.34 a CA-7.36 y las acciones del anuncio. */
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AnuncioDetalle } from '../api/types'
@@ -56,7 +56,6 @@ describe('editar anuncio', () => {
   })
 
   it('CA-7.36 quita una foto solo si se confirma y actualiza la lista', async () => {
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
     await abrirEdicion(anuncioDetalle(), {
       'DELETE /anuncios/7/fotos/31': () =>
         json([{ id: 32, url: '/uploads/anuncios/7/b.jpg', orden: 0 }]),
@@ -65,16 +64,19 @@ describe('editar anuncio', () => {
     expect(screen.getAllByRole('img')).toHaveLength(2)
 
     await user.click(screen.getAllByRole('button', { name: 'Quitar' })[0])
-    expect(confirmar).toHaveBeenCalledTimes(1)
+    let dialogo = await screen.findByRole('dialog', { name: '¿Quitar esta foto?' })
+    await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(llamadasA('DELETE', '/anuncios/7/fotos/31')).toHaveLength(0)
 
     await user.click(screen.getAllByRole('button', { name: 'Quitar' })[0])
+    dialogo = await screen.findByRole('dialog', { name: '¿Quitar esta foto?' })
+    await user.click(within(dialogo).getByRole('button', { name: 'Sí, quitar' }))
     await waitFor(() => expect(screen.getAllByRole('img')).toHaveLength(1))
     expect(llamadasA('DELETE', '/anuncios/7/fotos/31')).toHaveLength(1)
   })
 
   it('pausa el anuncio, lo puede reanudar y solo lo elimina si se confirma', async () => {
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true)
     const router = await abrirEdicion(anuncioDetalle({ estado: 'aprobado' }), {
       'POST /anuncios/7/pausar': () => json(anuncioDetalle({ estado: 'pausado' })),
       'DELETE /anuncios/7': () => new Response(null, { status: 204 }),
@@ -82,15 +84,29 @@ describe('editar anuncio', () => {
     const user = userEvent.setup()
 
     await user.click(screen.getByRole('button', { name: 'Pausar' }))
+    await user.click(
+      within(await screen.findByRole('dialog', { name: '¿Pausar este anuncio?' })).getByRole('button', {
+        name: 'Sí, pausar',
+      }),
+    )
     expect(await screen.findByRole('button', { name: 'Reanudar' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Pausar' })).not.toBeInTheDocument()
     expect(screen.getByText('Pausado')).toBeInTheDocument()
 
-    confirmar.mockReturnValueOnce(false)
     await user.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await user.click(
+      within(await screen.findByRole('dialog', { name: '¿Eliminar este anuncio?' })).getByRole('button', {
+        name: 'Cancelar',
+      }),
+    )
     expect(llamadasA('DELETE', '/anuncios/7')).toHaveLength(0)
 
     await user.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await user.click(
+      within(await screen.findByRole('dialog', { name: '¿Eliminar este anuncio?' })).getByRole('button', {
+        name: 'Sí, eliminar',
+      }),
+    )
     await waitFor(() => expect(router.state.location.pathname).toBe('/mis-anuncios'))
     expect(llamadasA('DELETE', '/anuncios/7')).toHaveLength(1)
   })

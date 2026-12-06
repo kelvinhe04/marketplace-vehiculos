@@ -9,6 +9,8 @@ interface ModalProps {
   icono: ReactNode
   /** `exito` pinta el icono de verde; `aviso` de amarillo. */
   tono?: 'exito' | 'aviso'
+  /** Contenido extra entre el texto y los botones, por ejemplo un campo de texto. */
+  contenido?: ReactNode
   /** Botones de abajo. El que lleve `data-autofocus` recibe el foco al abrir. */
   children: ReactNode
   /**
@@ -24,7 +26,7 @@ const FOCOS = 'button, [href], input, select, textarea, [tabindex]:not([tabindex
  * Ventana modal accesible: `role="dialog"`, foco al botón principal, el foco no sale del modal
  * con Tab, la página de atrás no recibe clics y, al cerrarse, el foco vuelve a donde estaba.
  */
-export function Modal({ titulo, descripcion, icono, tono = 'aviso', children, onCerrar }: ModalProps) {
+export function Modal({ titulo, descripcion, icono, tono = 'aviso', contenido, children, onCerrar }: ModalProps) {
   const idTitulo = useId()
   const idTexto = useId()
   const caja = useRef<HTMLDivElement>(null)
@@ -93,6 +95,7 @@ export function Modal({ titulo, descripcion, icono, tono = 'aviso', children, on
         <p id={idTexto} className="mt-2 text-sm leading-relaxed text-asfalto-600">
           {descripcion}
         </p>
+        {contenido && <div className="mt-4 space-y-3 text-left">{contenido}</div>}
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center">{children}</div>
       </div>
     </div>,

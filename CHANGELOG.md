@@ -6,6 +6,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Agregado
 
+- Un solo modal de confirmación para toda la app: retirar, desactivar usuario, pausar, eliminar y quitar foto ya no usan el cuadro gris del navegador, y el diálogo de rechazo usa el mismo modal; se ven y se comportan igual que "Cerrar sesión" y "Aprobar" (#115).
 - Modal de confirmación al aprobar un anuncio en el panel de admin ("¿Aprobar este anuncio?", con "Cancelar" y "Sí, aprobar"), tanto en la pestaña Pendientes como en Anuncios (#113).
 - Modal de confirmación al cerrar sesión ("Cancelar" / "Salir"), modal de éxito al cerrarla ("Sesión cerrada" con "Aceptar") y modal de éxito al crear la cuenta ("¡Cuenta creada!" con "Continuar"), accesibles: foco atrapado y Escape o clic fuera solo en los de cerrar sesión (#103, #107).
 - Favoritos del comprador: botón de corazón en las tarjetas y en el detalle, página `/favoritos` ("Mis favoritos") y endpoints `GET /api/me/favoritos`, `PUT` y `DELETE /api/me/favoritos/{anuncio_id}`; un visitante que pulsa el corazón va a iniciar sesión y vuelve a la página. Solo para compradores; el corazón es solo el icono, sin fondo (#97, #99).

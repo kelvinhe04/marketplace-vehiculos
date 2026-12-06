@@ -6,6 +6,7 @@ import { mensajeDeError } from '../../lib/errores'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { ErrorMessage } from '../ui/ErrorMessage'
+import { useConfirmar } from '../ui/useConfirmar'
 import { useCarga } from './carga'
 import { EstadoCarga, Paginacion } from './utiles'
 
@@ -22,6 +23,7 @@ export function PestanaUsuarios() {
   const [page, setPage] = useState(1)
   const [error, setError] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState<number | null>(null)
+  const { confirmar, modal: modalConfirmar } = useConfirmar()
 
   const carga = useCarga<Pagina<Usuario>>(
     (signal) => listarUsuarios({ page, page_size: TAMANO_PAGINA }, signal),
@@ -29,13 +31,25 @@ export function PestanaUsuarios() {
   )
   const pagina = carga.datos
 
+  function pedirCambio(objetivo: Usuario) {
+    if (objetivo.activo) {
+      confirmar(
+        {
+          titulo: `¿Desactivar a ${objetivo.nombre}?`,
+          descripcion: 'No podrá iniciar sesión y sus anuncios dejarán de ser públicos.',
+          textoConfirmar: 'Sí, desactivar',
+          icono: 'cerrar',
+          peligro: true,
+        },
+        () => void cambiar(objetivo),
+      )
+    } else {
+      void cambiar(objetivo)
+    }
+  }
+
   async function cambiar(objetivo: Usuario) {
     const activar = !objetivo.activo
-    if (
-      !activar &&
-      !window.confirm(`¿Desactivar a ${objetivo.nombre}? No podrá iniciar sesión y sus anuncios dejarán de ser públicos.`)
-    )
-      return
     setError(null)
     setOcupado(objetivo.id)
     try {
@@ -89,7 +103,7 @@ export function PestanaUsuarios() {
                         variant={fila.activo ? 'danger-outline' : 'secondary'}
                         size="sm"
                         disabled={ocupado === fila.id}
-                        onClick={() => void cambiar(fila)}
+                        onClick={() => pedirCambio(fila)}
                       >
                         {fila.activo ? 'Desactivar' : 'Activar'}
                       </Button>
@@ -103,6 +117,8 @@ export function PestanaUsuarios() {
       )}
 
       {pagina && <Paginacion pagina={pagina} onCambiar={setPage} />}
+
+      {modalConfirmar}
     </div>
   )
 }
