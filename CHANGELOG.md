@@ -37,6 +37,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- Arquitectura v2 y presentación al día: el chatbot RAG dentro del backend, el LLM Google Gemini (`gemini-3.5-flash-lite`, embeddings `gemini-embedding-001`), lámina 1 rediseñada con tarjetas, el cambio del LLM en la lista de la lámina 2 y las cifras de la lámina 3 (122 commits, 48 del orquestador) (#133).
 - La lámina 2 explica el cambio del chatbot en palabras sencillas (#129).
 - La lámina 4 muestra las tres columnas del AI log con etiquetas claras ("Pedí", "La IA generó" y "Decidí yo") (#127).
 - La lámina 2 lista solo cambios reales de la arquitectura (fotos en disco local, chat como servicio del backend y favoritos) y la lámina 4 quita una frase sobre un solo agente (#125).

@@ -38,17 +38,18 @@ Quedan 10 segundos de margen.
 
 - Las fotos pasan de S3 o Cloudinary a disco local.
 - El chatbot deja de ser un bloque aparte: pasa a ser parte del backend y el diagrama muestra sus pasos (revisar la pregunta, buscar anuncios y validar la respuesta).
+- El LLM es Google Gemini (gemini-3.5-flash-lite), en vez de los tres proveedores de la v1.
 - Se suman los favoritos del comprador.
 
 **Decir:** "Si el modelo falla o se sale del catálogo, la validación lo descarta y responde con los anuncios recuperados."
 
 ## Lámina 3 — Cómo se construyó con agentes (0:35)
 
-**En pantalla:** 57 issues, 61 Pull Requests, 105 commits (cada uno con el nombre del agente que lo hizo), los 5 agentes y la gráfica de commits por agente.
+**En pantalla:** 57 issues, 61 Pull Requests, 122 commits (cada uno con el nombre del agente que lo hizo), los 5 agentes y la gráfica de commits por agente.
 
 - Metodología ODD → SDD: outcomes medibles y specs en `specs/` antes de programar.
 - Agentes: `analista`, `backend-dev`, `frontend-dev`, `qa-tester` y `revisor`. Claude Code es el orquestador y yo soy el director: defino, reviso y decido; el orquestador hace el merge con el CI en verde (decisión del director del 29/11, regla 4 del `CLAUDE.md`).
-- Los 31 commits del `orquestador` son los que hizo la sesión principal directamente.
+- Los 48 commits del `orquestador` son los que hizo la sesión principal directamente.
 
 **Decir:** "La IA escribe; yo defino, reviso y decido qué entra a `main`."
 
