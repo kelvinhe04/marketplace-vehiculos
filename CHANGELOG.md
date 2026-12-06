@@ -37,6 +37,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- El AI log queda completo: las 22 filas que decían `_pendiente_` tienen su columna "Qué corregí o decidí yo", escrita con lo que consta en los PRs, las revisiones y las specs (#121).
 - La documentación refleja que no se despliega ni se usa Cloudinary: el diagrama v2, el README y `specs/architecture.md` indican que la demo corre en local, con las fotos en disco (`backend/uploads/`). El soporte opcional de Cloudinary sigue en el código sin usarse (#117).
 - Los mensajes del chat tienen más separación: más espacio entre mensajes y más aire entre la respuesta y las tarjetas de vehículos (#109). Las respuestas llevan saltos de línea (cada vehículo en su propia línea, por la regla 8 del prompt) y la pantalla oculta las citas `[#id]`, que la API sigue exigiendo y validando (#111).
 - Todas las fotos de vehículos llenan un recuadro 16:9 (`object-cover`), con la misma altura y las esquinas redondeadas iguales en el catálogo, el detalle, el comparador, Mis anuncios, el panel admin y el chat; se recorta un poco el vehículo cuando la proporción de la foto es otra (#71, #73, #75, #78).
