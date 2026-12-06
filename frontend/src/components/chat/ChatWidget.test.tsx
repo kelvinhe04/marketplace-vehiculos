@@ -1,7 +1,7 @@
-/** Pruebas del chat flotante — criterios CA-18.1 a CA-18.9. */
+/** Pruebas del chat flotante — criterios CA-18.1 a CA-18.10. */
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { AnuncioResumen, RespuestaChat } from '../../api/types'
 import { construirHistorial, partirCitas, quitarCitas, type EntradaChat } from '../../lib/chat'
 import {
@@ -373,5 +373,34 @@ describe('CA-18.9 accesibilidad', () => {
   it('CA-18.9 la lista de mensajes tiene aria-live="polite"', async () => {
     await abrirChat()
     expect(screen.getByRole('log', { name: 'Conversación' })).toHaveAttribute('aria-live', 'polite')
+  })
+})
+
+describe('CA-18.10 posición de la lista al responder', () => {
+  it('CA-18.10 al llegar la respuesta deja arriba el último mensaje del usuario; al esperar, muestra el final', async () => {
+    // jsdom no calcula posiciones: la lista empieza en 100 y el mensaje del usuario en 400.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = this.hasAttribute('data-mensaje-usuario') ? 400 : this.getAttribute('role') === 'log' ? 100 : 0
+      return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => ({}) }
+    })
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(5000)
+    let contestar = () => {}
+    fetchMock.mockImplementation((url) => {
+      if (!String(url).endsWith('/chat')) return Promise.resolve(json({ detail: 'Recurso no encontrado.' }, 404))
+      return new Promise<Response>((resolver) => {
+        contestar = () => resolver(json(respuesta({ respuesta: 'Aquí tienes.', vehiculos: [vehiculo()] })))
+      })
+    })
+    const { user } = await abrirChat()
+    const lista = screen.getByRole('log', { name: 'Conversación' })
+
+    await escribirYEnviar(user, 'un SUV')
+    await screen.findByText('Escribiendo…')
+    expect(lista.scrollTop).toBe(5000)
+
+    await act(async () => contestar())
+    await within(lista).findByText('Aquí tienes.')
+    expect(lista.scrollTop).toBe(5000 + (400 - 100 - 20))
+    vi.restoreAllMocks()
   })
 })

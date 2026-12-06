@@ -17,7 +17,10 @@ const burbuja = 'max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed break
 function Entrada({ entrada, alNavegar }: { entrada: EntradaChat; alNavegar: () => void }) {
   if (entrada.tipo === 'usuario') {
     return (
-      <li className={cx(burbuja, 'self-end rounded-br-md bg-senal-400 text-asfalto-900')}>
+      <li
+        data-mensaje-usuario
+        className={cx(burbuja, 'self-end rounded-br-md bg-senal-400 text-asfalto-900')}
+      >
         {entrada.texto}
       </li>
     )
@@ -85,10 +88,23 @@ export function ChatWidget() {
     }
   }, [abierto])
 
-  // Muestra siempre lo último de la conversación.
+  // Mientras espera, muestra el final (tu mensaje y "Escribiendo…"). Cuando llega la respuesta,
+  // deja arriba tu último mensaje para leerla desde el principio, sin saltar a las tarjetas.
   useEffect(() => {
     const lista = listaRef.current
-    if (lista) lista.scrollTop = lista.scrollHeight
+    if (!lista) return
+    const ultima = entradas[entradas.length - 1]
+    if (!enviando && ultima && ultima.tipo !== 'usuario') {
+      const mensajes = lista.querySelectorAll<HTMLElement>('[data-mensaje-usuario]')
+      const mensaje = mensajes[mensajes.length - 1]
+      if (mensaje) {
+        const margen = 20
+        lista.scrollTop +=
+          mensaje.getBoundingClientRect().top - lista.getBoundingClientRect().top - margen
+        return
+      }
+    }
+    lista.scrollTop = lista.scrollHeight
   }, [abierto, entradas, enviando])
 
   const puedeEnviar = texto.trim() !== '' && !enviando

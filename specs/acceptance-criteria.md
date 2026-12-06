@@ -673,6 +673,7 @@ El flujo de un ataque bloqueado en la interfaz se prueba en #19 (CA-19.5).
 - [ ] **CA-18.7** [UI] Dada una respuesta 429 o 503, entonces se ve su `detail` como mensaje de error en el chat; sin conexión con el servidor, se ve `No se pudo conectar con el servidor. Intenta de nuevo.`; y en los dos casos el campo se vuelve a habilitar.
 - [ ] **CA-18.8** [UI] Dada una conversación, cuando se navega a otra página sin recargar, entonces la conversación sigue ahí; y al recargar la página, empieza vacía.
 - [ ] **CA-18.9** [UI] Dada la lista de mensajes, entonces tiene `aria-live="polite"`, para que los lectores de pantalla anuncien las respuestas.
+- [ ] **CA-18.10** [UI] Dada una conversación, cuando llega la respuesta del asistente, entonces la lista deja arriba el último mensaje del usuario (con su margen), para leer la respuesta desde el principio; y mientras espera la respuesta, muestra el final de la lista.
 
 ### Fuera de alcance
 
