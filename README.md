@@ -15,7 +15,7 @@ Proyecto final de **Tópicos Especiales II** (UTP, FISC, grupo 1GS-242, II semes
 | Frontend | React + Vite + TypeScript, Tailwind CSS |
 | Backend | FastAPI (Python 3.11), SQLAlchemy, Alembic |
 | Base de datos | PostgreSQL + pgvector |
-| Imágenes | Cloudinary |
+| Imágenes | Disco local (`backend/uploads/`) |
 | LLM del chatbot | Intercambiable con `LLM_PROVIDER`: Gemini API, Ollama (local), Groq o `fake` (pruebas); embeddings en pgvector |
 | Pruebas | pytest, Vitest + Testing Library y Playwright (E2E) |
 | CI | GitHub Actions |
