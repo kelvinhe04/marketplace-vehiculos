@@ -2,7 +2,7 @@
 
 **14 de diciembre, 6:30 p. m. · salón 3-418 · 4 minutos en total, con la demo incluida · máximo 5 láminas.**
 
-El archivo de las láminas es `docs/presentacion.pptx` (5 láminas, con el guion y el minutaje en las notas del orador). Este documento es el guion y la preparación.
+El archivo de las láminas es `docs/1GS242_He_Kelvin_ProyectoFinal.pptx` (5 láminas, con el guion y el minutaje en las notas del orador). Este documento es el guion y la preparación.
 
 Lo que pide el PDF del profesor para las láminas, y dónde está:
 
