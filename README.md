@@ -27,7 +27,7 @@ El proyecto sigue **ODD → SDD → desarrollo con un equipo de agentes de IA**:
 1. **ODD (Outcome-Driven Development):** cada funcionalidad aporta a un outcome medible (`specs/outcome.md`).
 2. **SDD (Spec-Driven Development):** antes de programar se escribe la spec en `specs/`.
 3. **Multiagente:** el director (humano) dirige; el orquestador (Claude Code) reparte el trabajo entre 5 agentes con roles: `analista`, `backend-dev`, `frontend-dev`, `qa-tester` y `revisor` (`specs/agents.md`).
-4. **Git:** un issue por tarea, una rama por issue, Pull Request con CI y revisión. Los commits de los agentes llevan el trailer `Agente:`; el merge lo hace siempre el director.
+4. **Git:** un issue por tarea, una rama por issue, Pull Request con CI y revisión. Los commits de los agentes llevan el trailer `Agente:`; el merge lo hace el orquestador cuando el CI está en verde (decisión del director).
 
 ## Documentación
 
