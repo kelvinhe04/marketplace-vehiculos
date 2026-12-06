@@ -118,6 +118,14 @@ export function WrenchIcon({ className }: IconProps) {
   )
 }
 
+export function PauseIcon({ className }: IconProps) {
+  return (
+    <Icono className={className}>
+      <path d="M9 5v14M15 5v14" />
+    </Icono>
+  )
+}
+
 export function CheckIcon({ className }: IconProps) {
   return (
     <Icono className={className}>

@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { eliminarAnuncio, pausarAnuncio, reanudarAnuncio } from '../../api/anuncios'
 import type { AnuncioDetalle } from '../../api/types'
+import { CONFIRMAR_ELIMINAR, CONFIRMAR_PAUSAR } from '../../lib/confirmaciones'
 import { mensajeDeError } from '../../lib/errores'
 import { Button } from '../ui/Button'
 import { ErrorMessage } from '../ui/ErrorMessage'
-
-export const CONFIRMAR_ELIMINAR = '¿Eliminar este anuncio? Esta acción no se puede deshacer.'
-const CONFIRMAR_PAUSAR = '¿Pausar este anuncio? Dejará de mostrarse en el catálogo hasta que lo reanudes.'
+import { useConfirmar } from '../ui/useConfirmar'
 
 interface AccionesAnuncioProps {
   anuncio: Pick<AnuncioDetalle, 'id' | 'estado'>
@@ -32,6 +31,7 @@ export function AccionesAnuncio({ anuncio, onActualizado, onEliminado }: Accione
   const [accion, setAccion] = useState<Accion | null>(null)
   const [error, setError] = useState<string | null>(null)
   const ocupado = accion !== null
+  const { confirmar, modal } = useConfirmar()
 
   async function ejecutar(nueva: Accion, llamada: () => Promise<void>, respaldo: string) {
     setError(null)
@@ -45,15 +45,16 @@ export function AccionesAnuncio({ anuncio, onActualizado, onEliminado }: Accione
   }
 
   function pausar() {
-    if (!window.confirm(CONFIRMAR_PAUSAR)) return
-    void ejecutar(
-      'pausando',
-      async () => {
-        onActualizado(await pausarAnuncio(anuncio.id))
-        setAccion(null)
-      },
-      'No se pudo pausar el anuncio. Intenta de nuevo.',
-    )
+    confirmar(CONFIRMAR_PAUSAR, () => {
+      void ejecutar(
+        'pausando',
+        async () => {
+          onActualizado(await pausarAnuncio(anuncio.id))
+          setAccion(null)
+        },
+        'No se pudo pausar el anuncio. Intenta de nuevo.',
+      )
+    })
   }
 
   function reanudar() {
@@ -68,16 +69,17 @@ export function AccionesAnuncio({ anuncio, onActualizado, onEliminado }: Accione
   }
 
   function eliminar() {
-    if (!window.confirm(CONFIRMAR_ELIMINAR)) return
-    // Al eliminar, quien lo usa navega a otra página: no hay que volver a habilitar los botones.
-    void ejecutar(
-      'eliminando',
-      async () => {
-        await eliminarAnuncio(anuncio.id)
-        onEliminado()
-      },
-      'No se pudo eliminar el anuncio. Intenta de nuevo.',
-    )
+    confirmar(CONFIRMAR_ELIMINAR, () => {
+      // Al eliminar, quien lo usa navega a otra página: no hay que volver a habilitar los botones.
+      void ejecutar(
+        'eliminando',
+        async () => {
+          await eliminarAnuncio(anuncio.id)
+          onEliminado()
+        },
+        'No se pudo eliminar el anuncio. Intenta de nuevo.',
+      )
+    })
   }
 
   return (
@@ -103,6 +105,7 @@ export function AccionesAnuncio({ anuncio, onActualizado, onEliminado }: Accione
         )}
       </div>
       {error && <ErrorMessage message={error} />}
+      {modal}
     </div>
   )
 }

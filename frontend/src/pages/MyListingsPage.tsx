@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router'
 import { eliminarAnuncio, pausarAnuncio, reanudarAnuncio } from '../api/anuncios'
 import type { AnuncioGestion, EstadoAnuncio } from '../api/types'
 import { listarMisAnuncios } from '../api/vendedores'
-import { CONFIRMAR_ELIMINAR } from '../components/anuncios/AccionesAnuncio'
 import { EstadoBadge } from '../components/anuncios/EstadoBadge'
 import { Aviso } from '../components/ui/Aviso'
 import { Button } from '../components/ui/Button'
@@ -13,7 +12,9 @@ import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { FotoCompleta } from '../components/ui/FotoCompleta'
 import { CarIcon } from '../components/ui/icons'
 import { Spinner } from '../components/ui/Spinner'
+import { useConfirmar } from '../components/ui/useConfirmar'
 import { tituloAnuncio } from '../lib/anuncios'
+import { CONFIRMAR_ELIMINAR } from '../lib/confirmaciones'
 import { mensajeDeError } from '../lib/errores'
 import { urlFoto } from '../lib/fotos'
 import { formatearPrecio } from '../lib/formato'
@@ -114,6 +115,7 @@ function FilaAnuncio({ anuncio, onCambio, onEliminado }: FilaAnuncioProps) {
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const titulo = tituloAnuncio(anuncio)
+  const { confirmar, modal } = useConfirmar()
 
   async function ejecutar(accion: () => Promise<void>, respaldo: string) {
     setError(null)
@@ -135,11 +137,12 @@ function FilaAnuncio({ anuncio, onCambio, onEliminado }: FilaAnuncioProps) {
     }
 
   function eliminar() {
-    if (!window.confirm(CONFIRMAR_ELIMINAR)) return
-    void ejecutar(async () => {
-      await eliminarAnuncio(anuncio.id)
-      onEliminado()
-    }, 'No se pudo eliminar el anuncio. Intenta de nuevo.')
+    confirmar(CONFIRMAR_ELIMINAR, () => {
+      void ejecutar(async () => {
+        await eliminarAnuncio(anuncio.id)
+        onEliminado()
+      }, 'No se pudo eliminar el anuncio. Intenta de nuevo.')
+    })
   }
 
   return (
@@ -222,6 +225,7 @@ function FilaAnuncio({ anuncio, onCambio, onEliminado }: FilaAnuncioProps) {
         </div>
         {error && <ErrorMessage message={error} />}
       </div>
+      {modal}
     </li>
   )
 }

@@ -17,8 +17,10 @@ import { Card } from '../components/ui/Card'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ErrorMessage } from '../components/ui/ErrorMessage'
 import { Spinner } from '../components/ui/Spinner'
+import { useConfirmar } from '../components/ui/useConfirmar'
 import { useAuth } from '../auth/useAuth'
 import { tituloAnuncio } from '../lib/anuncios'
+import { CONFIRMAR_QUITAR_FOTO } from '../lib/confirmaciones'
 import { mensajeDeError } from '../lib/errores'
 import { urlFoto } from '../lib/fotos'
 import { valoresDesdeAnuncio } from '../lib/validarAnuncio'
@@ -26,7 +28,6 @@ import { valoresDesdeAnuncio } from '../lib/validarAnuncio'
 const CAMBIOS_GUARDADOS = 'Cambios guardados.'
 const AVISO_REVISION =
   'Al guardar, el anuncio vuelve a revisión y no se mostrará hasta que el administrador lo apruebe.'
-const CONFIRMAR_QUITAR_FOTO = '¿Quitar esta foto? Esta acción no se puede deshacer.'
 
 type Carga =
   | { tipo: 'cargando' }
@@ -108,6 +109,7 @@ function EdicionDelAnuncio({ anuncioInicial }: { anuncioInicial: AnuncioDetalle 
   // Operación de fotos en curso: la subida o el borrado.
   const [fotosOcupadas, setFotosOcupadas] = useState<'subiendo' | 'quitando' | null>(null)
   const [errorFotos, setErrorFotos] = useState<string | null>(null)
+  const { confirmar, modal } = useConfirmar()
 
   if (anuncio.vendedor.id !== usuario?.id) {
     // Solo se llega aquí con un anuncio público de otro vendedor (si no, la API responde 404).
@@ -150,8 +152,11 @@ function EdicionDelAnuncio({ anuncioInicial }: { anuncioInicial: AnuncioDetalle 
     }
   }
 
-  async function quitarFoto(fotoId: number | string) {
-    if (!window.confirm(CONFIRMAR_QUITAR_FOTO)) return
+  function quitarFoto(fotoId: number | string) {
+    confirmar(CONFIRMAR_QUITAR_FOTO, () => void borrarFotoConfirmada(fotoId))
+  }
+
+  async function borrarFotoConfirmada(fotoId: number | string) {
     setErrorFotos(null)
     setFotosOcupadas('quitando')
     try {
@@ -214,6 +219,7 @@ function EdicionDelAnuncio({ anuncioInicial }: { anuncioInicial: AnuncioDetalle 
           />
         }
       />
+      {modal}
     </div>
   )
 }

@@ -223,7 +223,6 @@ describe('panel de administración', () => {
   })
 
   it('CA-12.20 retirar pide confirmación y deja la fila en "Retirado"', async () => {
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true)
     await abrirPanel({
       'GET /admin/anuncios': () => json(pagina([anuncioAdmin({ estado: 'aprobado' })])),
       'POST /admin/anuncios/7/retirar': () => json(anuncioDetalle({ estado: 'retirado' })),
@@ -232,19 +231,21 @@ describe('panel de administración', () => {
     await user.click(screen.getByRole('tab', { name: 'Anuncios' }))
 
     await user.click(await screen.findByRole('button', { name: 'Retirar' }))
-    expect(confirmar).toHaveBeenCalledWith(
-      '¿Retirar este anuncio? Dejará de mostrarse y no se podrá volver a publicar.',
-    )
+    let dialogo = await screen.findByRole('dialog', { name: '¿Retirar este anuncio?' })
+    expect(within(dialogo).getByText('Dejará de mostrarse y no se podrá volver a publicar.')).toBeInTheDocument()
+    await user.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(llamadasA('POST', '/admin/anuncios/7/retirar')).toHaveLength(0)
 
     await user.click(screen.getByRole('button', { name: 'Retirar' }))
+    dialogo = await screen.findByRole('dialog', { name: '¿Retirar este anuncio?' })
+    await user.click(within(dialogo).getByRole('button', { name: 'Sí, retirar' }))
     const fila = screen.getByRole('link', { name: 'Hyundai Tucson 2019' }).closest('tr')!
     await waitFor(() => expect(within(fila).getByText('Retirado')).toBeInTheDocument())
     expect(within(fila).queryByRole('button')).not.toBeInTheDocument()
   })
 
   it('CA-12.21 la pestaña Usuarios activa y desactiva, y no da botón al propio admin', async () => {
-    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true)
     const otro: Usuario = {
       ...usuario('vendedor', 'María González'),
       id: 2,
@@ -265,7 +266,11 @@ describe('panel de administración', () => {
     expect(within(filaOtro).getByText('Vendedor')).toBeInTheDocument()
     await user.click(within(filaOtro).getByRole('button', { name: 'Desactivar' }))
 
-    expect(confirmar).toHaveBeenCalled()
+    const dialogo = await screen.findByRole('dialog', { name: '¿Desactivar a María González?' })
+    expect(
+      within(dialogo).getByText('No podrá iniciar sesión y sus anuncios dejarán de ser públicos.'),
+    ).toBeInTheDocument()
+    await user.click(within(dialogo).getByRole('button', { name: 'Sí, desactivar' }))
     await waitFor(() => expect(within(filaOtro).getByText('Inactivo')).toBeInTheDocument())
     expect(within(filaOtro).getByRole('button', { name: 'Activar' })).toBeInTheDocument()
     const [, init] = llamadasA('PATCH', '/admin/usuarios/2')[0]

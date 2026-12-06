@@ -8,19 +8,18 @@ import {
 } from '../../api/admin'
 import type { AnuncioDetalle, EstadoAnuncio, Pagina } from '../../api/types'
 import { ETIQUETAS_ESTADO, tituloAnuncio } from '../../lib/anuncios'
+import { CONFIRMAR_RETIRAR } from '../../lib/confirmaciones'
 import { mensajeDeError } from '../../lib/errores'
 import { EstadoBadge } from '../anuncios/EstadoBadge'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { ErrorMessage } from '../ui/ErrorMessage'
 import { Select } from '../ui/Select'
+import { useConfirmar } from '../ui/useConfirmar'
 import { DialogoRechazo } from './DialogoRechazo'
 import { ModalAprobar } from './ModalAprobar'
 import { formatearFecha, useCarga } from './carga'
 import { EstadoCarga, Paginacion } from './utiles'
-
-export const CONFIRMAR_RETIRAR =
-  '¿Retirar este anuncio? Dejará de mostrarse y no se podrá volver a publicar.'
 
 const TAMANO_PAGINA = 12
 const ESTADOS: EstadoAnuncio[] = ['pendiente', 'aprobado', 'rechazado', 'pausado', 'retirado']
@@ -34,6 +33,7 @@ export function PestanaAnuncios() {
   const [ocupado, setOcupado] = useState<number | null>(null)
   const [rechazando, setRechazando] = useState<AnuncioAdmin | null>(null)
   const [aprobando, setAprobando] = useState<AnuncioAdmin | null>(null)
+  const { confirmar, modal: modalConfirmar } = useConfirmar()
 
   const carga = useCarga<Pagina<AnuncioAdmin>>(
     (signal) => listarAnunciosAdmin({ estado, page, page_size: TAMANO_PAGINA }, signal),
@@ -73,8 +73,9 @@ export function PestanaAnuncios() {
   }
 
   function retirar(anuncio: AnuncioAdmin) {
-    if (!window.confirm(CONFIRMAR_RETIRAR)) return
-    void ejecutar(anuncio, () => retirarAnuncio(anuncio.id), 'No se pudo retirar el anuncio. Intenta de nuevo.')
+    confirmar(CONFIRMAR_RETIRAR, () => {
+      void ejecutar(anuncio, () => retirarAnuncio(anuncio.id), 'No se pudo retirar el anuncio. Intenta de nuevo.')
+    })
   }
 
   return (
@@ -179,6 +180,8 @@ export function PestanaAnuncios() {
           }}
         />
       )}
+
+      {modalConfirmar}
 
       {rechazando && (
         <DialogoRechazo
