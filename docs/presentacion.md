@@ -38,8 +38,7 @@ Quedan 10 segundos de margen.
 
 - Las fotos pasan de S3 o Cloudinary a disco local.
 - El chat se detalla como un servicio del backend: guardrails de entrada, recuperación, prompt de catálogo y validación de salida.
-- Se suman favoritos y moderación.
-- La demo corre en local, sin despliegue.
+- Se suman los favoritos del comprador.
 
 **Decir:** "Si el modelo falla o se sale del catálogo, la validación lo descarta y responde con los anuncios recuperados."
 
