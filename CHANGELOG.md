@@ -6,7 +6,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Agregado
 
-- Láminas de la presentación en `docs/presentacion.pptx` (5 láminas con guion y minutaje en las notas) y `docs/presentacion.md` actualizado al formato que pide el PDF: diagramas v1 y v2, equipo de agentes, AI Development Log, resultados y demo (#21).
+- Láminas de la presentación en `docs/1GS242_He_Kelvin_ProyectoFinal.pptx` (5 láminas con guion y minutaje en las notas) y `docs/presentacion.md` actualizado al formato que pide el PDF: diagramas v1 y v2, equipo de agentes, AI Development Log, resultados y demo (#21).
 - Un solo modal de confirmación para toda la app: retirar, desactivar usuario, pausar, eliminar y quitar foto ya no usan el cuadro gris del navegador, y el diálogo de rechazo usa el mismo modal; se ven y se comportan igual que "Cerrar sesión" y "Aprobar" (#115).
 - Modal de confirmación al aprobar un anuncio en el panel de admin ("¿Aprobar este anuncio?", con "Cancelar" y "Sí, aprobar"), tanto en la pestaña Pendientes como en Anuncios (#113).
 - Modal de confirmación al cerrar sesión ("Cancelar" / "Salir"), modal de éxito al cerrarla ("Sesión cerrada" con "Aceptar") y modal de éxito al crear la cuenta ("¡Cuenta creada!" con "Continuar"), accesibles: foco atrapado y Escape o clic fuera solo en los de cerrar sesión (#103, #107).
@@ -37,6 +37,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- La presentación pasa de `docs/presentacion.pptx` a `docs/1GS242_He_Kelvin_ProyectoFinal.pptx` (grupo, apellido, nombre y trabajo, como los demás archivos de entrega); se actualizan sus referencias en `docs/presentacion.md`, el CHANGELOG y el AI log (#136).
 - `specs/architecture.md`: se documenta la versión 2 (final) de la arquitectura, con lo que cambió respecto a la v1, las capas y el flujo del chat; el README ya no dice que el director hace el merge, sino el orquestador con el CI en verde; las cifras de las láminas 3 y 5 y de `docs/presentacion.md` quedan al día (#21).
 - Arquitectura v2 y presentación al día: el chatbot RAG dentro del backend, el LLM Google Gemini (`gemini-3.5-flash-lite`, embeddings `gemini-embedding-001`), lámina 1 rediseñada con tarjetas, el cambio del LLM en la lista de la lámina 2 y las cifras de la lámina 3 (122 commits, 48 del orquestador) (#133).
 - La lámina 2 explica el cambio del chatbot en palabras sencillas (#129).
