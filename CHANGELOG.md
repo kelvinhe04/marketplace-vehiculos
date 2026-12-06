@@ -37,6 +37,7 @@ Todos los cambios importantes del proyecto se registran aquí, con el issue que 
 
 ### Cambiado
 
+- Ajustes a las láminas y al diagrama v2: el diagrama v2 ya no incluye la franja de cómo se construyó (el equipo de agentes va en la lámina 3), la lámina 2 cuenta qué cambió de la v1 a la v2, la lámina 4 explica qué es el AI log, la lámina 5 no lleva capturas y la demo se reduce al catálogo y al chat (#123).
 - El AI log queda completo: las 22 filas que decían `_pendiente_` tienen su columna "Qué corregí o decidí yo", escrita con lo que consta en los PRs, las revisiones y las specs (#121).
 - La documentación refleja que no se despliega ni se usa Cloudinary: el diagrama v2, el README y `specs/architecture.md` indican que la demo corre en local, con las fotos en disco (`backend/uploads/`). El soporte opcional de Cloudinary sigue en el código sin usarse (#117).
 - Los mensajes del chat tienen más separación: más espacio entre mensajes y más aire entre la respuesta y las tarjetas de vehículos (#109). Las respuestas llevan saltos de línea (cada vehículo en su propia línea, por la regla 8 del prompt) y la pantalla oculta las citas `[#id]`, que la API sigue exigiendo y validando (#111).
