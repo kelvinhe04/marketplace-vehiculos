@@ -54,7 +54,7 @@ Quedan 10 segundos de margen.
 
 ## Lámina 4 — AI Development Log (0:25)
 
-**En pantalla:** qué es el log (una tabla de 45 filas) y cuatro ejemplos de `specs/ai-log.md` (filas 2, 4, 11 y 36), cada uno con "La IA" y "Yo".
+**En pantalla:** qué es el log (una tabla de 45 filas) y cuatro ejemplos de `specs/ai-log.md` (filas 2, 4, 11 y 36), cada uno con "Pedí", "La IA generó" y "Decidí yo".
 
 **Decir:** "Cada intervención de la IA queda registrada, con lo que yo corregí o decidí." La fila 11 es la mejor para contar: el `revisor` mostró que, si editar un anuncio aprobado no lo devolvía a pendiente, un vendedor podría meter instrucciones al chatbot.
 
